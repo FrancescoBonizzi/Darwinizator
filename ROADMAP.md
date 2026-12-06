@@ -21,7 +21,7 @@ non lascia un punto di partenza da misurare.
 | Base | Lo starter della skill `giochi-pixijs` (PixiJS 8, Vite, TypeScript, Navigo in modalità hash), copiato in `Web/` come negli altri giochi | Resize, letterbox, ciclo di vita della partita e pausa a scheda nascosta sono già risolti e provati. Il rendering della simulazione è minimo (quadrati e punti), quindi un Canvas 2D a mano basterebbe, ma tutto il resto andrebbe riscritto. |
 | Nucleo della simulazione | Puro TypeScript in `Web/src/simulazione/`, senza import da Pixi né dal DOM | Lo stesso codice gira nel browser e in Node, per le corse senza grafica della fase 2. |
 | Casualità | Un generatore pseudo-casuale con seme, iniettato nel nucleo; nessuna chiamata a `Math.random` nella simulazione | Una corsa interessante si ripete e due varianti si confrontano sullo stesso seme. In C# ogni classe ha il suo `Random` senza seme. |
-| Tempo | Un passo fisso di simulazione (es. 1/60 s) separato dal disegno | In C# età ed energia scalano per frame e il movimento per secondo, quindi l'esito dipende dalla macchina. Col passo fisso la simulazione si può anche accelerare (×1, ×4, ×16). |
+| Tempo | Un passo fisso di simulazione (1/60 s, come il default di MonoGame che il C# usa) separato dal disegno; si accelera facendo più passi per frame (×1, ×4, ×16), mai allungando il passo | Il ticker del browser ha un `deltaMS` variabile, mentre la simulazione C# assume passi tutti uguali (età ed energia avanzano di una quantità fissa per passo). Fare più passi lascia identico l'esito a ogni velocità. |
 | Grafici e statistiche | Pannello HTML accanto al canvas; libreria di grafici leggera da scegliere all'inizio della fase 1 | Come per i menu degli altri giochi, testi e grafici costano meno fuori da Pixi. |
 | Parametri | Tutti i valori iniziali (oggi `StartingValues` in `GlobalVariables.cs`) in un solo modulo di configurazione | Con la fase 2 diventano le manopole dell'esperimento. |
 | Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere a fine fase 1 se vale la pena. |
@@ -30,10 +30,13 @@ non lascia un punto di partenza da misurare.
 
 Da decidere prima di scrivere la UI, nella fase 1:
 
-- **Comandi**: pausa, velocità, nuova corsa col seme, riavvio con parametri modificati?
+- **Comandi**: in C# ci sono pausa, modalità debug (nomi sugli animali) e rendering spento (la simulazione
+  prosegue senza disegno); si riportano. Da decidere se aggiungere velocità, nuova corsa col seme, riavvio
+  con parametri modificati.
 - **Selezione di un animale**: cliccandolo se ne vedono tratti, energia e genitori?
-- **Grafici**: cosa mostrare. Oggi il pannello traccia i tratti di un solo individuo, quello della generazione
-  più lunga, invece della distribuzione della popolazione (vedi fase 2).
+- **Grafici**: cosa mostrare. Oggi il pannello traccia i tratti di una sola linea paterna (le ultime 5
+  generazioni dell'animale con la generazione più lunga), invece della distribuzione della popolazione
+  (vedi fase 2).
 
 ## Fasi
 
@@ -43,7 +46,9 @@ Da decidere prima di scrivere la UI, nella fase 1:
 - [ ] Portare il nucleo in TypeScript (`Animal`, `Mass`, `Generator`, `Evolutionator`, `Evaluator`,
   `Simulator`), con la stessa logica e gli stessi valori iniziali, più seme e passo fisso.
 - [ ] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
-  mondo 500×500 come in C#.
+  mondo 500×500 come in C#. Gli animali sbiadiscono man mano che perdono energia, i vegetali compaiono in
+  dissolvenza nei primi 0,5 di età (`GUI/HexToColorConverter.cs`).
+- [ ] Comandi del pannello C#: pausa, modalità debug, rendering spento.
 - [ ] Pannello statistiche: i contatori di oggi (nati, vivi, affamati, morti, generazione più lunga) e i
   grafici dei tratti.
 - [ ] Runner senza grafica in Node: N corse con semi diversi, e in uscita la distribuzione dei tratti per
@@ -67,11 +72,13 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
 - [ ] **La mutazione è ±1 assoluto** (`Evolutionator.Randomize`) su tratti di scala molto diversa: il 20% di
   `AttackPower` (5), l'1% di `MovementSpeed` (100), lo 0,01% di `SeeDistance` (10000). Va resa
   proporzionale al valore del tratto.
-- [ ] **Il figlio eredita la media dei genitori**: ogni generazione dimezza la varianza, e la selezione
-  resta senza materiale su cui agire. Alternativa: ogni tratto preso da uno dei due genitori, più la
-  mutazione.
-- [ ] **I grafici seguono un individuo, non la popolazione**: il pannello traccia i tratti dell'animale con
-  la generazione più lunga. Servono media e dispersione della popolazione viva, per generazione.
+- [ ] **Il figlio eredita la media dei genitori**: la media dimezza la varianza a ogni nascita e la
+  mutazione di ±1 ne rimette una quantità fissa, quindi la dispersione si stabilizza intorno a 0,8 in unità
+  assolute, qualunque sia la scala del tratto: conta su attacco e difesa (5), è nulla su velocità e vista.
+  Alternativa da misurare: ogni tratto preso da uno dei due genitori, più la mutazione proporzionale.
+- [ ] **I grafici seguono una linea paterna, non la popolazione**: il pannello traccia i tratti dell'animale
+  con la generazione più lunga e dei suoi padri, fino a 5 generazioni. Servono media e dispersione della
+  popolazione viva, per generazione.
 
 **Comportamento**
 
@@ -83,4 +90,7 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
   destinazione, mentre gli animali misurano 6×6.
 - [ ] **Movimento solo in diagonale**: avvicinarsi, fuggire e il movimento casuale si muovono di ±1 su
   entrambi gli assi.
+- [ ] **Unità miste**: età ed energia avanzano di una quantità fissa per passo (`EvaluateAge`,
+  `EvaluateMoveEnergyCost`), movimento e velocità sono per secondo. Tutto in secondi, così i parametri
+  hanno un'unità leggibile (la durata della vita di 30 vale oggi 3000 passi, cioè 50 s).
 - [ ] **«Deads/minute» conta i morti dell'ultimo secondo**: l'intervallo di aggiornamento è di 1 s.

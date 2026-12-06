@@ -29,3 +29,5 @@ seguono il dominio: dieta, tratti, generazione, energia, durata della vita.
   participio passato (`feat(simulazione): aggiunta la mutazione proporzionale al tratto`).
 - Il ramo principale ha un ruleset che vieta cancellazione e force push.
 - Le issue sono spente: il lavoro da fare sta in `ROADMAP.md`.
+- Le Actions accettano solo action pinnate per SHA completo (policy del repository): un workflow con
+  `uses: x@v4` fallisce. Le vulnerabilità si segnalano in privato (Security → Report a vulnerability).
