@@ -58,6 +58,8 @@ Da decidere prima di scrivere la UI, nella fase 1:
 - [ ] Togliere la parte C# per intero: `Darwinizator/`, `GUI/`, `Darwinizator.sln`,
   `Traits randomization study.xlsx`, il topic `monogame`; README riscritto in italiano, con la GIF
   rifatta dalla versione web.
+- [ ] Attivare il code scanning con CodeQL (default setup), quando il C# è uscito e c'è solo TypeScript,
+  e controllare che la prima analisi riesca: è già attivo sugli altri repository pubblici.
 
 ### 2. Revisione della simulazione
 
@@ -94,3 +96,8 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
   `EvaluateMoveEnergyCost`), movimento e velocità sono per secondo. Tutto in secondi, così i parametri
   hanno un'unità leggibile (la durata della vita di 30 vale oggi 3000 passi, cioè 50 s).
 - [ ] **«Deads/minute» conta i morti dell'ultimo secondo**: l'intervallo di aggiornamento è di 1 s.
+
+### 3. Grafica
+
+- [ ] Valutare se sostituire quadrati e puntini colorati con una grafica più leggibile: si deve capire a
+  colpo d'occhio chi è carnivoro o erbivoro, maschio o femmina, affamato, e cosa sta facendo.
