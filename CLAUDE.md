@@ -1,0 +1,31 @@
+# CLAUDE.md
+
+Darwinizator è un simulatore di selezione naturale: erbivori, carnivori e vegetali in un mondo 2D, con
+tratti ereditari che mutano a ogni nascita. L'obiettivo è vedere quali tratti si affermano col passare
+delle generazioni.
+
+## Stato del repository
+
+È in corso il passaggio dalla versione C# del 2019 a una versione web. Cosa si fa, in che ordine e le
+decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso cambio.
+
+- `Darwinizator/`: il nucleo della simulazione in C# (`netstandard2.0`). È la **specifica di riferimento**
+  per il porting: si legge, non si modifica.
+- `GUI/`: rendering MonoGame e pannello WinForms con i grafici (.NET Framework 4.7.2, solo Windows).
+  Non si compila su macOS e non serve compilarlo.
+- `Web/`: la versione web, ancora da creare (fase 1 della roadmap).
+
+La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx` e al topic
+`monogame` del repository, quando la versione web la sostituisce (fine della fase 1).
+
+## Lingua
+
+Testi dell'interfaccia, commenti nel codice, commit, PR e documentazione in italiano. I nomi nel codice
+seguono il dominio: dieta, tratti, generazione, energia, durata della vita.
+
+## Flusso di lavoro
+
+- Un branch per lavoro, PR verso `master`, merge squash. Conventional Commits in italiano con il
+  participio passato (`feat(simulazione): aggiunta la mutazione proporzionale al tratto`).
+- Il ramo principale ha un ruleset che vieta cancellazione e force push.
+- Le issue sono spente: il lavoro da fare sta in `ROADMAP.md`.
