@@ -58,6 +58,8 @@ Da decidere prima di scrivere la UI, nella fase 1:
 - [ ] Togliere la parte C# per intero: `Darwinizator/`, `GUI/`, `Darwinizator.sln`,
   `Traits randomization study.xlsx`, il topic `monogame`; README riscritto in italiano, con la GIF
   rifatta dalla versione web.
+- [ ] Attivare il code scanning con CodeQL (default setup), quando il C# è uscito e c'è solo TypeScript,
+  e controllare che la prima analisi riesca: è già attivo sugli altri repository pubblici.
 
 ### 2. Revisione della simulazione
 
