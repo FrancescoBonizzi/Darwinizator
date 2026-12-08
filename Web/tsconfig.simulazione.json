@@ -1,0 +1,15 @@
+{
+  // Il nucleo della simulazione e il runner girano anche in Node, senza bundler: niente DOM, e solo sintassi
+  // che Node toglie da sé (niente enum, import di tipi sempre con `type`).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src/simulazione", "runner", "fedelta"]
+}
