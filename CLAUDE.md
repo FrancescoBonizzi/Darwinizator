@@ -12,7 +12,7 @@ stesso cambio.
 Tutto il codice sta in `Web/`. Il nucleo della simulazione è in `Web/src/simulazione/`, TypeScript senza Pixi
 né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build). Comandi, da `Web/`:
 
-- `npm run dev`: il gioco nel browser;
+- `npm run dev`: il gioco nel browser (per ora lo scheletro dello starter: la simulazione arriva con la UI);
 - `npm run build`: type-check del gioco e del nucleo, poi build;
 - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
 

@@ -1,11 +1,12 @@
-// I valori della simulazione sono a 32 bit: ogni operazione passa da Math.fround. Toglierlo cambia l'esito di
-// ogni seme (età ed energia arrivano alle soglie un passo dopo): è un cambio da misurare, non una pulizia.
+// WARNING: i valori della simulazione sono a 32 bit e ogni operazione passa da Math.fround; nessun controllo lo
+// verifica. Un'operazione senza f() cambia l'esito di ogni seme (età ed energia arrivano alle soglie un passo
+// dopo): passare a 64 bit è un cambio da misurare, non una pulizia.
 export const f = Math.fround;
 
 export type Dieta = "carnivoro" | "erbivoro";
 export type Sesso = "maschio" | "femmina";
 
-/** Ordine di creazione delle specie, quindi l'ordine in cui ogni passo le scorre . */
+/** Ordine di creazione delle specie, quindi l'ordine in cui ogni passo le scorre. */
 export const DIETE: readonly Dieta[] = ["carnivoro", "erbivoro"];
 
 export class Massa {
