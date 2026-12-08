@@ -17,12 +17,12 @@ Serve Node 26 o successivo.
 ```sh
 cd Web
 npm install
-npm run dev            # il gioco nel browser
+npm run dev            # lo scheletro del gioco: la simulazione nel browser arriva con la UI
 npm test               # test della simulazione
 npm run simulazioni -- --help   # simulazioni senza grafica, con le statistiche dei tratti
 ```
 
 ## Contribuire
 
-Segnalazioni e proposte sono benvenute; le vulnerabilità si segnalano in privato (Security → Report a
+Proposte e correzioni con una pull request; le vulnerabilità si segnalano in privato (Security → Report a
 vulnerability).

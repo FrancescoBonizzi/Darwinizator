@@ -2,7 +2,9 @@ import type { Animale } from "./dominio.ts";
 import type { Simulazione } from "./simulazione.ts";
 
 // Lo stato di un passo in una riga, con i float come bit esadecimali: due valori uguali sono uguali al bit e
-// non alla stampa. Era il formato del confronto col C#; ora lo usa il test di riproducibilità.
+// non alla stampa. Era il formato del confronto col C#.
+// WARNING: il test con le impronte del C# (simulazione.test.ts) hasha queste righe: cambiarne il formato lo
+// rompe senza che il comportamento sia cambiato, e le impronte si possono ricalcolare solo dal C#.
 
 const vista = new DataView(new ArrayBuffer(4));
 
