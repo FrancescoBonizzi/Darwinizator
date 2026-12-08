@@ -26,7 +26,5 @@
     "allowUnusedLabels": false,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"],
-  // I test girano in Node: li controlla tsconfig.simulazione.json, che ha i tipi di Node.
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["src"]
 }

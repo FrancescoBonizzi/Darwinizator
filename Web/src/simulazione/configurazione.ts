@@ -1,55 +1,56 @@
-// Tutti i valori della simulazione, compresi quelli che in C# erano letterali sparsi nei metodi: con la fase 2
-// della roadmap diventano le manopole dell'esperimento. Fra parentesi il nome e il file del C#, che è nella
-// storia git: commit 29672e2, cartelle Darwinizator/ e GUI/.
+// Tutti i valori della simulazione: con la fase 2 della roadmap diventano le manopole dell'esperimento.
 
 export interface Configurazione {
-  readonly larghezzaMondo: number; // GUI/Program.cs
+  readonly larghezzaMondo: number;
   readonly altezzaMondo: number;
 
-  /** Durata di un passo in tick da 100 ns, come `TimeSpan`. */
+  /** Durata di un passo in tick da 100 ns. */
   readonly durataPassoTick: number;
-  readonly intervalloGenerazioneVegetaliTick: number; // IntervalForVegetablesGeneration
-  readonly intervalloAggiornamentoDatiTick: number; // raiseDataRefreshTime, GUI/Program.cs
+  readonly intervalloGenerazioneVegetaliTick: number;
+  readonly intervalloAggiornamentoDatiTick: number;
 
-  readonly popolazionePerSpecie: number; // PopulationPerSpecie
-  readonly numeroVegetali: number; // NumberOfVegetables
+  readonly popolazionePerSpecie: number;
+  readonly numeroVegetali: number;
 
-  readonly energiaPerPastoAnimale: number; // EnergyGainForEatingAnimals
-  readonly energiaPerPastoVegetale: number; // EnergyGainForEatingPlants
-  readonly costoEnergeticoMovimento: number; // EnergyCostForMoving, per passo
-  readonly costoEnergeticoAttacco: number; // EnergyCostForAttacking
+  readonly energiaPerPastoAnimale: number;
+  readonly energiaPerPastoVegetale: number;
+  /** Per passo, indipendente da velocità e distanza. */
+  readonly costoEnergeticoMovimento: number;
+  readonly costoEnergeticoAttacco: number;
 
   /** Valori iniziali dei tratti ereditari. */
-  readonly intervalloRiproduzione: number; // IntervalBetweenReproducions
-  readonly sogliaFame: number; // EnergyAmountToStartSearchingForFood
-  readonly energiaMassima: number; // MaximumEnergy
-  readonly durataVita: number; // Lifetime
-  readonly velocita: number; // MovementSpeed, px/s
-  /** NOTE: è un raggio al quadrato (10000 = 100 px), perché il C# confronta col quadrato della distanza. */
-  readonly distanzaVista: number; // SeeDistance
-  readonly attacco: number; // AttackPower
-  readonly difesa: number; // DefensePower
+  readonly intervalloRiproduzione: number;
+  readonly sogliaFame: number;
+  readonly energiaMassima: number;
+  readonly durataVita: number;
+  /** In px/s. */
+  readonly velocita: number;
+  /** NOTE: è un raggio al quadrato (10000 = 100 px), perché si confronta con distanzaAlQuadrato. */
+  readonly distanzaVista: number;
+  readonly attacco: number;
+  readonly difesa: number;
 
-  readonly invecchiamentoPerPasso: number; // Evaluator.EvaluateAge, 0.01f
-  readonly ampiezzaMutazione: number; // Evolutionator, ±1
+  readonly invecchiamentoPerPasso: number;
+  /** La mutazione è uniforme in [-ampiezza, +ampiezza), in unità assolute. */
+  readonly ampiezzaMutazione: number;
   /** Il dado di attacco e di difesa vale da 1 a questo valore escluso. */
-  readonly dadoCombattimentoMaxEscluso: number; // Evaluator.Attack, Next(1, 3)
+  readonly dadoCombattimentoMaxEscluso: number;
   /** Energia lasciata all'animale mangiato: negativa, così risulta morto. */
-  readonly energiaAnimaleMangiato: number; // Evaluator.Eat, -10
-  readonly tolleranzaCollisione: number; // Evaluator._positioningThreshold
-  readonly latoAnimale: number; // Generator, 6
-  readonly latoVegetale: number; // Generator, 2
+  readonly energiaAnimaleMangiato: number;
+  readonly tolleranzaCollisione: number;
+  readonly latoAnimale: number;
+  readonly latoVegetale: number;
   /** Età fino alla quale un vegetale compare in dissolvenza (solo grafica). */
-  readonly etaComparsaVegetale: number; // GUI/HexToColorConverter.cs
+  readonly etaComparsaVegetale: number;
 }
 
 const TICK_AL_SECONDO = 10_000_000;
 
-export const CONFIGURAZIONE_C_SHARP: Configurazione = {
+export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   larghezzaMondo: 500,
   altezzaMondo: 500,
 
-  // Il passo fisso di MonoGame: TimeSpan.FromTicks(166667), cioè 1/60 s arrotondato al tick.
+  // 1/60 s arrotondato al tick.
   durataPassoTick: 166_667,
   intervalloGenerazioneVegetaliTick: 15 * TICK_AL_SECONDO,
   intervalloAggiornamentoDatiTick: 1 * TICK_AL_SECONDO,

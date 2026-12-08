@@ -6,20 +6,15 @@ delle generazioni.
 
 ## Stato del repository
 
-È in corso il passaggio dalla versione C# del 2019 a una versione web. Cosa si fa, in che ordine e le
-decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso cambio.
+Cosa si fa, in che ordine e le decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello
+stesso cambio.
 
-Il C# (nucleo in `Darwinizator/`, grafica MonoGame e pannello WinForms in `GUI/`) è uscito dal repository
-ed è nella storia git: commit `29672e2`, insieme all'harness del confronto passo per passo (`Web/fedelta/`).
-Per rileggerlo: `git show 29672e2:Darwinizator/Evaluator.cs`.
+Tutto il codice sta in `Web/`. Il nucleo della simulazione è in `Web/src/simulazione/`, TypeScript senza Pixi
+né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build). Comandi, da `Web/`:
 
-- `Web/`: la versione web (fase 1 della roadmap). Il nucleo della simulazione sta in `Web/src/simulazione/`,
-  TypeScript senza Pixi né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build).
-  Comandi, da `Web/`:
-  - `npm run build`: type-check del gioco e del nucleo, poi build;
-  - `npm test`: test del nucleo (`node --test`), compreso quello che confronta l'impronta dello stato con
-    quella del C#: finché vale il porting fedele, rosso vuol dire che il comportamento è cambiato;
-  - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
+- `npm run dev`: il gioco nel browser;
+- `npm run build`: type-check del gioco e del nucleo, poi build;
+- `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
 
 ## Lingua
 

@@ -3,7 +3,7 @@ import type { Configurazione } from "./configurazione.ts";
 import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
 import type { Generatore } from "./generatore.ts";
 
-// Evaluator.cs: le regole di un singolo animale. Porting fedele, difetti compresi (ROADMAP.md, fase 2):
+// Le regole di un singolo animale, difetti compresi (ROADMAP.md, fase 2):
 // - si vede il primo della lista entro il raggio, non il più vicino;
 // - nemici e alleati non si scartano da morti: un cadavere si può mangiare di nuovo nello stesso passo;
 // - la griglia ha celle da 1 px e si controlla solo la cella di destinazione;
@@ -188,7 +188,7 @@ export class Valutatore {
   private togliDallaGriglia(animale: Animale): void {
     const cella = this.cella(animale.massa.posX, animale.massa.posY);
     const indice = cella.indexOf(animale);
-    // WARNING: in C# List.Remove di un assente non fa niente, mentre splice(-1) toglierebbe un altro animale.
+    // WARNING: splice(-1) toglierebbe un altro animale dalla cella invece di segnalare l'incoerenza.
     if (indice < 0) throw new Error(`${animale.nome} non è nella cella della sua posizione`);
     cella.splice(indice, 1);
   }
