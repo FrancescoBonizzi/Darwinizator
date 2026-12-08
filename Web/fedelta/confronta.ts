@@ -40,7 +40,7 @@ try {
       }
     }
     const vivi = [...simulazione.popolazione.values()].map((a) => a.length).join("/");
-    console.log(`seme ${seme}: ${esito} (vivi carnivori/erbivori a fine corsa: ${vivi})`);
+    console.log(`seme ${seme}: ${esito} (vivi carnivori/erbivori alla fine: ${vivi})`);
   }
 } finally {
   rmSync(cartellaUscite, { recursive: true, force: true });

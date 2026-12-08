@@ -19,10 +19,10 @@ non lascia un punto di partenza da misurare.
 | Tema | Decisione | Perché |
 | --- | --- | --- |
 | Base | Lo starter della skill `giochi-pixijs` (PixiJS 8, Vite, TypeScript, Navigo in modalità hash), copiato in `Web/` come negli altri giochi | Resize, letterbox, ciclo di vita della partita e pausa a scheda nascosta sono già risolti e provati. Il rendering della simulazione è minimo (quadrati e punti), quindi un Canvas 2D a mano basterebbe, ma tutto il resto andrebbe riscritto. |
-| Nucleo della simulazione | Puro TypeScript in `Web/src/simulazione/`, senza import da Pixi né dal DOM | Lo stesso codice gira nel browser e in Node, per le corse senza grafica della fase 2. |
-| Casualità | Un generatore pseudo-casuale con seme (mulberry32), iniettato nel nucleo in tre flussi derivati dal seme (generatore, evoluzione, valutatore); nessuna chiamata a `Math.random` nella simulazione | Una corsa interessante si ripete e due varianti si confrontano sullo stesso seme. I tre flussi sono i tre `Random` statici del C#: con lo stesso algoritmo in C# il porting si confronta passo per passo. |
+| Nucleo della simulazione | Puro TypeScript in `Web/src/simulazione/`, senza import da Pixi né dal DOM | Lo stesso codice gira nel browser e in Node, per le simulazioni senza grafica della fase 2. |
+| Casualità | Un generatore pseudo-casuale con seme (mulberry32), iniettato nel nucleo in tre flussi derivati dal seme (generatore, evoluzione, valutatore); nessuna chiamata a `Math.random` nella simulazione | Una simulazione interessante si ripete e due varianti si confrontano sullo stesso seme. I tre flussi sono i tre `Random` statici del C#: con lo stesso algoritmo in C# il porting si confronta passo per passo. |
 | Tempo | Un passo fisso di simulazione (166 667 tick, cioè 1/60 s: il `TargetElapsedTime` di MonoGame, letto nella 3.8.1 decompilata) separato dal disegno, contato in tick interi; si accelera facendo più passi per frame (×1, ×4, ×16), mai allungando il passo | Il ticker del browser ha un `deltaMS` variabile, mentre la simulazione C# assume passi tutti uguali (età ed energia avanzano di una quantità fissa per passo). Fare più passi lascia identico l'esito a ogni velocità. |
-| Grafici e statistiche | Pannello HTML accanto al canvas; libreria di grafici leggera da scegliere con la PR della UI | Come per i menu degli altri giochi, testi e grafici costano meno fuori da Pixi. |
+| Grafici e statistiche | Pannello HTML accanto al canvas, grafici con uPlot (vedi Prodotto) | Come per i menu degli altri giochi, testi e grafici costano meno fuori da Pixi. |
 | Parametri | Tutti i valori iniziali (oggi `StartingValues` in `GlobalVariables.cs`) in un solo modulo di configurazione | Con la fase 2 diventano le manopole dell'esperimento. |
 | Aritmetica | I valori `float` del C# passano da `Math.fround` a ogni operazione | Senza, età ed energia arrivano alle soglie un passo dopo e il confronto col C# diverge. |
 | Prova di fedeltà | Confronto passo per passo col C# (`Web/fedelta`, `npm run fedelta`): l'harness compila i sorgenti di `Darwinizator/` senza modificarli, con un `Random` col seme al posto di `System.Random`, e confronta lo stato di ogni animale e vegetale al bit | Un confronto sulla forma delle curve non vede i difetti piccoli (un cadavere mangiato due volte), che sono proprio il punto di partenza della fase 2. Il riferimento è il C# su .NET 10, non la GUI su .NET Framework. |
@@ -31,15 +31,15 @@ non lascia un punto di partenza da misurare.
 
 ### Prodotto
 
-Da decidere prima di scrivere la UI, nella fase 1:
-
-- **Comandi**: in C# ci sono pausa, modalità debug (nomi sugli animali) e rendering spento (la simulazione
-  prosegue senza disegno); si riportano. Da decidere se aggiungere velocità, nuova corsa col seme, riavvio
-  con parametri modificati.
-- **Selezione di un animale**: cliccandolo se ne vedono tratti, energia e genitori?
-- **Grafici**: cosa mostrare. Oggi il pannello traccia i tratti di una sola linea paterna (le ultime 5
-  generazioni dell'animale con la generazione più lunga), invece della distribuzione della popolazione
-  (vedi fase 2).
+- **Comandi**: quelli del C# (pausa, nomi sugli animali, rendering spento), più velocità ×1/×4/×16 (più
+  passi per frame; col rendering spento, al massimo che regge la CPU), «Nuova simulazione» con il seme in un
+  campo, e riavvio con i parametri iniziali modificati. In C# il rendering spento non accelerava: MonoGame
+  resta a 60 passi al secondo.
+- **Selezione di un animale**: cliccandolo, una scheda accanto al mondo con nome, dieta, sesso, generazione,
+  età, energia, i nove tratti e i genitori, cliccabili se sono vivi.
+- **Grafici**: la popolazione nel tempo, non la linea paterna del C#: vivi per specie al secondo e, per ogni
+  tratto, media e banda di ± deviazione standard dei vivi, per specie. Libreria: uPlot (circa 50 kB, fatta
+  per serie temporali e con le bande).
 
 ## Fasi
 
@@ -48,7 +48,7 @@ Da decidere prima di scrivere la UI, nella fase 1:
 - [x] Copiare lo starter in `Web/`, aggiornare le versioni delle librerie e rinominare (`darwinizator`).
 - [x] Portare il nucleo in TypeScript (`Animal`, `Mass`, `Generator`, `Evolutionator`, `Evaluator`,
   `Simulator`), con la stessa logica e gli stessi valori iniziali, più seme e passo fisso.
-- [x] Runner senza grafica in Node (`npm run corse`): N corse con semi diversi, e in uscita la distribuzione dei tratti per
+- [x] Runner senza grafica in Node (`npm run simulazioni`): N simulazioni con semi diversi, e in uscita la distribuzione dei tratti per
   generazione (CSV o JSON). È lo strumento di misura della fase 2.
 - [x] Prova di fedeltà: identico al C# al bit, a ogni passo, su 10 semi per 18 000 passi (5 minuti simulati),
   e sul seme 4 fino a 521 426 animali vivi. Controprova: un cadavere reso non più mangiabile diverge entro
@@ -75,12 +75,12 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
 
 **Perché l'esperimento oggi non risponde**
 
-- [ ] **Le corse finiscono prima che la selezione possa agire**: su 10 semi da 10 minuti, 8 si estinguono
-  fra 97 e 296 s, e i carnivori muoiono sempre (`npm run corse`, semi 1-10).
+- [ ] **Le simulazioni finiscono prima che la selezione possa agire**: su 10 semi da 10 minuti, 8 si estinguono
+  fra 97 e 296 s, e i carnivori muoiono sempre (`npm run simulazioni`, semi 1-10).
 - [ ] **I tratti non hanno limiti**: la mutazione può portare un tratto sotto zero. Nei semi 4 e 7 l'intervallo
   di riproduzione degli erbivori scende sotto zero (−0,20 al passo 27 136 nel seme 4), da lì una coppia si
   riproduce a ogni passo e la popolazione esplode (da 302 a 521 426 erbivori in 84 passi, 1,4 s simulati; identico in C#).
-  Il runner ferma la corsa oltre un tetto di animali vivi e la segna «esplosa».
+  Il runner ferma la simulazione oltre un tetto di animali vivi e la segna «esplosione».
 - [ ] **I tratti non hanno costo**: muoversi e attaccare consumano un'energia fissa, indipendente da
   velocità, forza o massa (le `TODO` in `Evaluator.cs`). Senza un costo non c'è un compromesso da
   selezionare, e tutti i tratti salgono insieme.
@@ -91,7 +91,7 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
   mutazione di ±1 ne rimette una quantità fissa, quindi la dispersione si stabilizza intorno a 0,8 in unità
   assolute, qualunque sia la scala del tratto: conta su attacco e difesa (5), è nulla su velocità e vista.
   Alternativa da misurare: ogni tratto preso da uno dei due genitori, più la mutazione proporzionale.
-- [ ] **I grafici seguono una linea paterna, non la popolazione**: il pannello traccia i tratti dell'animale
+- [ ] **I grafici seguono una linea paterna, non la popolazione** (si chiude con la UI della fase 1): il pannello traccia i tratti dell'animale
   con la generazione più lunga e dei suoi padri, fino a 5 generazioni. Servono media e dispersione della
   popolazione viva, per generazione.
 

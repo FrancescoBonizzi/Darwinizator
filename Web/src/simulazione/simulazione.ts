@@ -18,7 +18,7 @@ export class Simulazione {
   readonly popolazione: Map<Dieta, Animale[]>;
   readonly vegetali: Vegetale[];
   readonly contatori: Record<Dieta, Contatori>;
-  /** Passi eseguiti dall'inizio della corsa. */
+  /** Passi eseguiti dall'inizio della simulazione. */
   numeroPasso = 0;
 
   private readonly generatore: Generatore;

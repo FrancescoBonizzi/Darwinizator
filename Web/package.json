@@ -11,7 +11,7 @@
     "build": "tsc && tsc -p tsconfig.simulazione.json && vite build",
     "preview": "vite preview",
     "test": "node --test \"src/simulazione/**/*.test.ts\"",
-    "corse": "node runner/corse.ts",
+    "simulazioni": "node runner/simulazioni.ts",
     "fedelta": "node fedelta/confronta.ts"
   },
   "devDependencies": {

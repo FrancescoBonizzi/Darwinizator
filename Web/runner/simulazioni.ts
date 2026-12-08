@@ -4,12 +4,12 @@ import { CONFIGURAZIONE_C_SHARP, secondiDaTick } from "../src/simulazione/config
 import { Simulazione } from "../src/simulazione/simulazione.ts";
 import { campiona, type Campione } from "../src/simulazione/statistiche.ts";
 
-const AIUTO = `Corse senza grafica: per ogni seme, un campione per secondo simulato (vivi, affamati, nati, morti e
+const AIUTO = `Simulazioni senza grafica: per ogni seme, un campione per secondo simulato (vivi, affamati, nati, morti e
 media e deviazione standard dei tratti dei vivi, per specie e generazione).
 
-  npm run corse -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto 5000] [--uscita corse.json]
+  npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto 5000] [--uscita simulazioni.json]
 
-La corsa si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
+La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
 limite inferiore ai tratti, l'intervallo di riproduzione può scendere sotto zero e la popolazione esplode
 (seme 4, verso i 450 s), come nel C#.`;
 
@@ -19,7 +19,7 @@ const { values } = parseArgs({
     "primo-seme": { type: "string", default: "1" },
     secondi: { type: "string", default: "600" },
     tetto: { type: "string", default: "5000" },
-    uscita: { type: "string", default: "corse.json" },
+    uscita: { type: "string", default: "simulazioni.json" },
     help: { type: "boolean", default: false },
   },
 });
@@ -36,8 +36,8 @@ const tetto = intero(values.tetto, "--tetto");
 const config = CONFIGURAZIONE_C_SHARP;
 const passi = Math.ceil(secondi / secondiDaTick(config.durataPassoTick));
 
-type Esito = "completata" | "estinta" | "esplosa";
-const corse: { seme: number; esito: Esito; campioni: Campione[] }[] = [];
+type Esito = "completata" | "estinzione" | "esplosione";
+const simulazioni: { seme: number; esito: Esito; campioni: Campione[] }[] = [];
 for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   const inizio = performance.now();
   const simulazione = new Simulazione(config, seme);
@@ -51,11 +51,11 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
     simulazione.passo();
     const vivi = simulazione.specie("carnivoro").length + simulazione.specie("erbivoro").length;
     if (vivi === 0) {
-      esito = "estinta";
+      esito = "estinzione";
       break;
     }
     if (vivi > tetto) {
-      esito = "esplosa";
+      esito = "esplosione";
       break;
     }
   }
@@ -63,15 +63,15 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   if (esito !== "completata") {
     campioni.push(campiona(simulazione, secondiDaTick(simulazione.numeroPasso * config.durataPassoTick)));
   }
-  corse.push({ seme, esito, campioni });
+  simulazioni.push({ seme, esito, campioni });
   console.log(
     `seme ${seme}: ${esito} dopo ${simulazione.numeroPasso} passi in ${Math.round(performance.now() - inizio)} ms, ` +
-      `vivi a fine corsa ${simulazione.specie("carnivoro").length} carnivori e ` +
+      `vivi alla fine ${simulazione.specie("carnivoro").length} carnivori e ` +
       `${simulazione.specie("erbivoro").length} erbivori`,
   );
 }
 
-writeFileSync(values.uscita, JSON.stringify({ config, secondi, corse }));
+writeFileSync(values.uscita, JSON.stringify({ config, secondi, simulazioni }));
 console.log(`Scritto ${values.uscita}`);
 
 function intero(testo: string, nome: string): number {

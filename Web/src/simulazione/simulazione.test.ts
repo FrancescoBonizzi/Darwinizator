@@ -5,7 +5,7 @@ import { CONFIGURAZIONE_C_SHARP } from "./configurazione.ts";
 import { Simulazione } from "./simulazione.ts";
 
 // 3000 passi (50 s) attraversano nascite, attacchi, ricarica dei vegetali e prime morti di vecchiaia: una
-// casualità senza seme in uno di quei rami fa divergere due corse con lo stesso seme.
+// casualità senza seme in uno di quei rami fa divergere due simulazioni con lo stesso seme.
 const PASSI = 3000;
 
 function stati(seme: number): string[] {
@@ -19,9 +19,9 @@ function stati(seme: number): string[] {
   return righe;
 }
 
-test("lo stesso seme ripete la stessa corsa, senza Math.random", (t) => {
+test("lo stesso seme ripete la stessa simulazione, senza Math.random", (t) => {
   t.mock.method(Math, "random", () => {
-    throw new Error("Math.random nella simulazione: la corsa non si ripete dal seme");
+    throw new Error("Math.random nella simulazione: non si ripete dal seme");
   });
 
   const prima = stati(7);
@@ -31,6 +31,6 @@ test("lo stesso seme ripete la stessa corsa, senza Math.random", (t) => {
   assert.ok(prima.some((riga) => riga.includes("+2,")), "nessuna nascita: il test non copre la riproduzione");
 });
 
-test("semi diversi danno corse diverse", () => {
+test("semi diversi danno simulazioni diverse", () => {
   assert.notDeepEqual(stati(8), stati(7));
 });
