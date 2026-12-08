@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { CONFIGURAZIONE_C_SHARP, secondiDaTick } from "../src/simulazione/configurazione.ts";
+import { CONFIGURAZIONE_INIZIALE, secondiDaTick } from "../src/simulazione/configurazione.ts";
 import { Simulazione } from "../src/simulazione/simulazione.ts";
 import { campiona, type Campione } from "../src/simulazione/statistiche.ts";
 
@@ -11,7 +11,7 @@ media e deviazione standard dei tratti dei vivi, per specie e generazione).
 
 La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
 limite inferiore ai tratti, l'intervallo di riproduzione può scendere sotto zero e la popolazione esplode
-(seme 4, verso i 450 s), come nel C#.`;
+(seme 4, verso i 450 s).`;
 
 const { values } = parseArgs({
   options: {
@@ -33,7 +33,7 @@ const numeroSemi = intero(values.semi, "--semi");
 const primoSeme = intero(values["primo-seme"], "--primo-seme");
 const secondi = intero(values.secondi, "--secondi");
 const tetto = intero(values.tetto, "--tetto");
-const config = CONFIGURAZIONE_C_SHARP;
+const config = CONFIGURAZIONE_INIZIALE;
 const passi = Math.ceil(secondi / secondiDaTick(config.durataPassoTick));
 
 type Esito = "completamento" | "estinzione" | "esplosione";

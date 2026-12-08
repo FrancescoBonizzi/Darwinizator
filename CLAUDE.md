@@ -6,25 +6,15 @@ delle generazioni.
 
 ## Stato del repository
 
-È in corso il passaggio dalla versione C# del 2019 a una versione web. Cosa si fa, in che ordine e le
-decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso cambio.
+Cosa si fa, in che ordine e le decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello
+stesso cambio.
 
-- `Darwinizator/`: il nucleo della simulazione in C# (`netstandard2.0`). È la **specifica di riferimento**
-  per il porting: si legge, non si modifica.
-- `GUI/`: rendering MonoGame e pannello WinForms con i grafici (.NET Framework 4.7.2, solo Windows).
-  Non si compila su macOS e non serve compilarlo.
-- `Web/`: la versione web (fase 1 della roadmap). Il nucleo della simulazione sta in `Web/src/simulazione/`,
-  TypeScript senza Pixi né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build).
-  Comandi, da `Web/`:
-  - `npm run build`: type-check del gioco e del nucleo, poi build;
-  - `npm test`: test del nucleo (`node --test`);
-  - `npm run fedelta -- [semi] [passi] [primo seme]`: confronto passo per passo col C# (serve l'SDK .NET);
-    va lanciato dopo ogni modifica al nucleo finché vale il porting fedele;
-  - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
+Tutto il codice sta in `Web/`. Il nucleo della simulazione è in `Web/src/simulazione/`, TypeScript senza Pixi
+né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build). Comandi, da `Web/`:
 
-La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx`, `Web/fedelta/`
-e al topic `monogame` del repository, nella PR subito dopo il porting del nucleo: .NET deve uscire il prima
-possibile.
+- `npm run dev`: il gioco nel browser (per ora lo scheletro dello starter: la simulazione arriva con la UI);
+- `npm run build`: type-check del gioco e del nucleo, poi build;
+- `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
 
 ## Lingua
 

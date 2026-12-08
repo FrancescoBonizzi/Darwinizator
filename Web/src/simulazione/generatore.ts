@@ -9,7 +9,6 @@ const COLORI: Record<Dieta, { maschio: string; femmina: string }> = {
 };
 const COLORE_VEGETALE = "228b22";
 
-// Generator.cs
 export class Generatore {
   private readonly config: Configurazione;
   private readonly casualita: Casualita;
@@ -99,7 +98,7 @@ export class Generatore {
     };
   }
 
-  /** Celle codificate come x * altezza + y, nell'ordine del C# (x esterno, y interno). */
+  /** Celle codificate come x * altezza + y, x esterno e y interno: l'ordine decide quale cella esce a ogni estrazione. */
   private tutteLeCoordinate(): number[] {
     const { larghezzaMondo, altezzaMondo } = this.config;
     const coordinate = new Array<number>(larghezzaMondo * altezzaMondo);

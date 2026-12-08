@@ -1,8 +1,7 @@
 // Generatore pseudo-casuale con seme (mulberry32). Nella simulazione non si usa mai Math.random: una simulazione
 // si ripete dal suo seme, e due varianti si confrontano sullo stesso seme.
 //
-// L'harness C# di Web/fedelta/cs usa lo stesso algoritmo e la stessa derivazione dei flussi, così il porting si
-// confronta col C# passo per passo.
+// Cambiare algoritmo o derivazione dei flussi cambia l'esito di ogni seme.
 export class Casualita {
   private stato: number;
 
@@ -18,21 +17,20 @@ export class Casualita {
     return (t ^ (t >>> 14)) >>> 0;
   }
 
-  /** Come `System.Random.NextDouble`: in [0, 1). */
+  /** In [0, 1). */
   prossimoDouble(): number {
     return this.prossimoIntero32() / 4294967296;
   }
 
-  /** Come `System.Random.Next(min, max)`: intero in [min, max), max escluso. */
+  /** Intero in [min, max), max escluso. */
   prossimoIntero(min: number, maxEscluso: number): number {
     return min + Math.floor(this.prossimoDouble() * (maxEscluso - min));
   }
 }
 
 /**
- * In C# ogni classe ha il suo `Random` statico: il generatore, l'evoluzione e il valutatore consumano tre
- * flussi separati. Qui restano tre, derivati dallo stesso seme, perché l'ordine delle estrazioni sia quello
- * del C#.
+ * Il generatore, l'evoluzione e il valutatore consumano tre flussi separati, derivati dallo stesso seme:
+ * un'estrazione in più in uno non sposta quelle degli altri.
  */
 export interface FlussiCasuali {
   readonly generatore: Casualita;

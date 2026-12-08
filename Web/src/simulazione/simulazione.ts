@@ -10,7 +10,7 @@ export interface Contatori {
   morti: number;
 }
 
-// Simulator.cs. Il tempo avanza solo a passi fissi: per accelerare si chiama passo() più volte, così l'esito
+// Il tempo avanza solo a passi fissi: per accelerare si chiama passo() più volte, così l'esito
 // non dipende dalla velocità né dal frame rate.
 export class Simulazione {
   readonly config: Configurazione;
@@ -44,7 +44,7 @@ export class Simulazione {
     this.durataPassoS = secondiDaTick(config.durataPassoTick);
   }
 
-  /** Chiamato a ogni intervallo di aggiornamento dei dati (1 s simulato), come l'evento DataRefresh del C#. */
+  /** Chiamato a ogni intervallo di aggiornamento dei dati (1 s simulato). */
   allAggiornamentoDati(osservatore: () => void): void {
     this.osservatoriAggiornamentoDati.push(osservatore);
   }

@@ -1,7 +1,6 @@
 import type { Casualita } from "./casualita.ts";
 import { f, type Animale } from "./dominio.ts";
 
-// Evolutionator.cs
 export class Evoluzione {
   private readonly casualita: Casualita;
   private readonly ampiezzaMutazione: number;
@@ -11,7 +10,7 @@ export class Evoluzione {
     this.ampiezzaMutazione = ampiezzaMutazione;
   }
 
-  /** WARNING: l'ordine dei tratti è l'ordine delle estrazioni casuali del C#; cambiarlo rompe il confronto. */
+  /** WARNING: l'ordine dei tratti è l'ordine delle estrazioni casuali: cambiarlo cambia l'esito di ogni seme. */
   ereditaTratti(padre: Animale, madre: Animale, figlio: Animale): void {
     figlio.durataVita = this.muta(padre.durataVita, madre.durataVita);
     figlio.velocita = this.muta(padre.velocita, madre.velocita);
