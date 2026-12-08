@@ -32,7 +32,8 @@ non lascia un punto di partenza da misurare.
 ### Prodotto
 
 - **Comandi**: quelli del C# (pausa, nomi sugli animali, rendering spento), più velocità ×1/×4/×16 (più
-  passi per frame; col rendering spento, al massimo che regge la CPU), «Nuova simulazione» con il seme in un
+  passi per frame; col rendering spento, quanti ne stanno in un budget di tempo per frame, così pausa e
+  comandi continuano a rispondere), «Nuova simulazione» con il seme in un
   campo, e riavvio con i parametri iniziali modificati. In C# il rendering spento non accelerava: MonoGame
   resta a 60 passi al secondo.
 - **Selezione di un animale**: cliccandolo, una scheda accanto al mondo con nome, dieta, sesso, generazione,
@@ -49,13 +50,13 @@ non lascia un punto di partenza da misurare.
 - [x] Portare il nucleo in TypeScript (`Animal`, `Mass`, `Generator`, `Evolutionator`, `Evaluator`,
   `Simulator`), con la stessa logica e gli stessi valori iniziali, più seme e passo fisso.
 - [x] Runner senza grafica in Node (`npm run simulazioni`): N simulazioni con semi diversi, e in uscita la distribuzione dei tratti per
-  generazione (CSV o JSON). È lo strumento di misura della fase 2.
+  generazione (JSON). È lo strumento di misura della fase 2.
 - [x] Prova di fedeltà: identico al C# al bit, a ogni passo, su 10 semi per 18 000 passi (5 minuti simulati),
   e sul seme 4 fino a 521 426 animali vivi. Controprova: un cadavere reso non più mangiabile diverge entro
   il passo 1142 su tre semi su tre.
 - [ ] Togliere la parte C# per intero, nella PR subito dopo il porting del nucleo e prima della UI, perché
   .NET esca il prima possibile: `Darwinizator/`, `GUI/`, `Web/fedelta/` (senza il C# non ha più un
-  riferimento), `Darwinizator.sln`, `Traits randomization study.xlsx`, il topic `monogame`. Il C# resta
+  riferimento; vanno corretti anche i commenti che lo citano), `Darwinizator.sln`, `Traits randomization study.xlsx`, il topic `monogame`. Il C# resta
   nella storia git.
 - [ ] Attivare il code scanning con CodeQL (default setup), quando il C# è uscito e c'è solo TypeScript,
   e controllare che la prima analisi riesca: è già attivo sugli altri repository pubblici.
@@ -64,6 +65,8 @@ non lascia un punto di partenza da misurare.
   a energia / energia massima), i vegetali compaiono in dissolvenza nei primi 0,5 di età (era
   `GUI/HexToColorConverter.cs`).
 - [ ] Comandi del pannello C#: pausa, modalità debug, rendering spento.
+- [ ] Comandi nuovi: velocità ×1/×4/×16, «Nuova simulazione» col seme, riavvio con i parametri modificati.
+- [ ] Selezione di un animale: la scheda con stato, tratti e genitori (vedi Prodotto).
 - [ ] Pannello statistiche: i contatori di oggi (nati, vivi, affamati, morti, generazione più lunga) e i
   grafici dei tratti.
 - [ ] README riscritto in italiano, con la GIF rifatta dalla versione web.
@@ -91,14 +94,16 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
   mutazione di ±1 ne rimette una quantità fissa, quindi la dispersione si stabilizza intorno a 0,8 in unità
   assolute, qualunque sia la scala del tratto: conta su attacco e difesa (5), è nulla su velocità e vista.
   Alternativa da misurare: ogni tratto preso da uno dei due genitori, più la mutazione proporzionale.
-- [ ] **I grafici seguono una linea paterna, non la popolazione** (si chiude con la UI della fase 1): il pannello traccia i tratti dell'animale
-  con la generazione più lunga e dei suoi padri, fino a 5 generazioni. Servono media e dispersione della
-  popolazione viva, per generazione.
+- [ ] **I grafici seguono una linea paterna, non la popolazione**: il pannello C# traccia i tratti
+  dell'animale con la generazione più lunga e dei suoi padri, fino a 5 generazioni. Si chiude con la UI
+  della fase 1: media e dispersione della popolazione viva nel tempo (vedi Prodotto); la vista per
+  generazione la dà il runner.
 
 **Comportamento**
 
 - [ ] **Ogni animale tiene in memoria padre e madre**: la memoria cresce col totale dei nati, non coi vivi.
-  Se la selezione di un animale non mostra i genitori, bastano i loro nomi.
+  La scheda dell'animale selezionato mostra i genitori, ma bastano i loro nomi più un rimando all'animale
+  finché è vivo.
 
 - [ ] **Vede il primo, non il più vicino**: nemico, vegetale e alleato sono il primo della lista entro il
   raggio, quindi la preda fugge da un predatore qualunque.

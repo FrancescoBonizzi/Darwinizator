@@ -36,7 +36,7 @@ const tetto = intero(values.tetto, "--tetto");
 const config = CONFIGURAZIONE_C_SHARP;
 const passi = Math.ceil(secondi / secondiDaTick(config.durataPassoTick));
 
-type Esito = "completata" | "estinzione" | "esplosione";
+type Esito = "completamento" | "estinzione" | "esplosione";
 const simulazioni: { seme: number; esito: Esito; campioni: Campione[] }[] = [];
 for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   const inizio = performance.now();
@@ -46,7 +46,7 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
     const secondo = secondiDaTick(simulazione.numeroPasso * config.durataPassoTick);
     campioni.push(campiona(simulazione, secondo));
   });
-  let esito: Esito = "completata";
+  let esito: Esito = "completamento";
   for (let p = 0; p < passi; ++p) {
     simulazione.passo();
     const vivi = simulazione.specie("carnivoro").length + simulazione.specie("erbivoro").length;
@@ -59,9 +59,10 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
       break;
     }
   }
-  // Estinzione ed esplosione cadono fra due campioni: senza quello finale il JSON non le mostra.
-  if (esito !== "completata") {
-    campioni.push(campiona(simulazione, secondiDaTick(simulazione.numeroPasso * config.durataPassoTick)));
+  // Estinzione ed esplosione cadono quasi sempre fra due campioni: senza quello finale il JSON non le mostra.
+  const secondoFinale = secondiDaTick(simulazione.numeroPasso * config.durataPassoTick);
+  if (esito !== "completamento" && campioni.at(-1)?.secondo !== secondoFinale) {
+    campioni.push(campiona(simulazione, secondoFinale));
   }
   simulazioni.push({ seme, esito, campioni });
   console.log(
