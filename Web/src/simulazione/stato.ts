@@ -1,8 +1,8 @@
 import type { Animale } from "./dominio.ts";
 import type { Simulazione } from "./simulazione.ts";
 
-// Lo stato di un passo in una riga, nello stesso formato di Web/fedelta/cs/Program.cs: i float come bit
-// esadecimali, così due valori uguali sono uguali al bit e non alla stampa.
+// Lo stato di un passo in una riga, con i float come bit esadecimali: due valori uguali sono uguali al bit e
+// non alla stampa. Era il formato del confronto col C#; ora lo usa il test di riproducibilità.
 
 const vista = new DataView(new ArrayBuffer(4));
 

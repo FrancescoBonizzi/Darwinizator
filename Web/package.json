@@ -11,8 +11,7 @@
     "build": "tsc && tsc -p tsconfig.simulazione.json && vite build",
     "preview": "vite preview",
     "test": "node --test \"src/simulazione/**/*.test.ts\"",
-    "simulazioni": "node runner/simulazioni.ts",
-    "fedelta": "node fedelta/confronta.ts"
+    "simulazioni": "node runner/simulazioni.ts"
   },
   "devDependencies": {
     "@types/howler": "^2.2.13",

@@ -1,32 +1,28 @@
 # Darwinizator
 
-![Logo](https://github.com/FrancescoBonizzi/Darwinizator/raw/master/assets/giphy.gif)
+![Darwinizator](assets/giphy.gif)
 
-Darwinizator is an attempt to simulate natural selection within my abstraction.
+Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (rossi) e vegetali (verdi) in un
+mondo 2D. Ogni animale cerca cibo quando ha fame, fugge dai predatori, sta in gruppo con la sua specie, si
+riproduce e muore di vecchiaia; il figlio eredita i tratti dei genitori (velocità, vista, attacco, difesa,
+energia…) con una mutazione. L'obiettivo è vedere quali tratti si affermano col passare delle generazioni.
 
-# Little explanation
+Nato nel 2019 in C# con MonoGame (l'animazione qui sopra viene da quella versione), è in corso di porting sul
+web: cosa è fatto e cosa manca sta in [`ROADMAP.md`](ROADMAP.md).
 
-Graphically you will se red squares, blue squares and some green dots:
-- Red squares represent carnivorous animals that needs to eat herbivor animals
-- Blue squares represent herbivore aniumals that needs to eat green dots
-- Green dots are plat based food that will spawn randomly at a fixed interval of time
+## Provarlo
 
-Every animal reacts to the environment and to each other:
-- Every animal tend to stay in group
-- Every animal will search for food once it is hungry
-- Every herbivore will flee if attacked
-- Every carnivorous will search for herbivore to eat
-- Every animal will try to reproduce
-- Every animal will die of old age
+Serve Node 26 o successivo.
 
-# What's the goal?
-The goal is to see how this little world behaves and how the population will look like after some times.
-In particular, when the animal reproduce, they will generate some random specie traits and I'd like too see which qualities will reproduce more and how far the specie will be compared to the beginning.
+```sh
+cd Web
+npm install
+npm run dev            # il gioco nel browser
+npm test               # test della simulazione
+npm run simulazioni -- --help   # simulazioni senza grafica, con le statistiche dei tratti
+```
 
-# Building
-Simply clone this repository and build the `Darwinizator.sln` solution.
+## Contribuire
 
-# How to contribute
-- Report any issues
-- Propose new features / improvements
-- Just telling your opinion :-)
+Segnalazioni e proposte sono benvenute; le vulnerabilità si segnalano in privato (Security → Report a
+vulnerability).

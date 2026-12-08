@@ -1,8 +1,8 @@
 // Generatore pseudo-casuale con seme (mulberry32). Nella simulazione non si usa mai Math.random: una simulazione
 // si ripete dal suo seme, e due varianti si confrontano sullo stesso seme.
 //
-// L'harness C# di Web/fedelta/cs usa lo stesso algoritmo e la stessa derivazione dei flussi, così il porting si
-// confronta col C# passo per passo.
+// Con questo algoritmo e questa derivazione dei flussi il porting è risultato identico al C# a ogni passo
+// (confronto in Web/fedelta, commit 29672e2): cambiarli cambia l'esito di ogni seme.
 export class Casualita {
   private stato: number;
 

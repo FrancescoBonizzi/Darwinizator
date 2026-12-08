@@ -1,5 +1,6 @@
 // Tutti i valori della simulazione, compresi quelli che in C# erano letterali sparsi nei metodi: con la fase 2
-// della roadmap diventano le manopole dell'esperimento. Fra parentesi il nome e il file del C#.
+// della roadmap diventano le manopole dell'esperimento. Fra parentesi il nome e il file del C#, che è nella
+// storia git: commit 29672e2, cartelle Darwinizator/ e GUI/.
 
 export interface Configurazione {
   readonly larghezzaMondo: number; // GUI/Program.cs

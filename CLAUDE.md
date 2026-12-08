@@ -9,22 +9,17 @@ delle generazioni.
 È in corso il passaggio dalla versione C# del 2019 a una versione web. Cosa si fa, in che ordine e le
 decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso cambio.
 
-- `Darwinizator/`: il nucleo della simulazione in C# (`netstandard2.0`). È la **specifica di riferimento**
-  per il porting: si legge, non si modifica.
-- `GUI/`: rendering MonoGame e pannello WinForms con i grafici (.NET Framework 4.7.2, solo Windows).
-  Non si compila su macOS e non serve compilarlo.
+Il C# (nucleo in `Darwinizator/`, grafica MonoGame e pannello WinForms in `GUI/`) è uscito dal repository
+ed è nella storia git: commit `29672e2`, insieme all'harness del confronto passo per passo (`Web/fedelta/`).
+Per rileggerlo: `git show 29672e2:Darwinizator/Evaluator.cs`.
+
 - `Web/`: la versione web (fase 1 della roadmap). Il nucleo della simulazione sta in `Web/src/simulazione/`,
   TypeScript senza Pixi né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build).
   Comandi, da `Web/`:
   - `npm run build`: type-check del gioco e del nucleo, poi build;
-  - `npm test`: test del nucleo (`node --test`);
-  - `npm run fedelta -- [semi] [passi] [primo seme]`: confronto passo per passo col C# (serve l'SDK .NET);
-    va lanciato dopo ogni modifica al nucleo finché vale il porting fedele;
+  - `npm test`: test del nucleo (`node --test`), compreso quello che confronta l'impronta dello stato con
+    quella del C#: finché vale il porting fedele, rosso vuol dire che il comportamento è cambiato;
   - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
-
-La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx`, `Web/fedelta/`
-e al topic `monogame` del repository, nella PR subito dopo il porting del nucleo: .NET deve uscire il prima
-possibile.
 
 ## Lingua
 
