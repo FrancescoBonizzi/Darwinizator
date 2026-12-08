@@ -13,15 +13,24 @@ decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso
   per il porting: si legge, non si modifica.
 - `GUI/`: rendering MonoGame e pannello WinForms con i grafici (.NET Framework 4.7.2, solo Windows).
   Non si compila su macOS e non serve compilarlo.
-- `Web/`: la versione web, ancora da creare (fase 1 della roadmap).
+- `Web/`: la versione web (fase 1 della roadmap). Il nucleo della simulazione sta in `Web/src/simulazione/`,
+  TypeScript senza Pixi né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build).
+  Comandi, da `Web/`:
+  - `npm run build`: type-check del gioco e del nucleo, poi build;
+  - `npm test`: test del nucleo (`node --test`);
+  - `npm run fedelta -- [semi] [passi] [primo seme]`: confronto passo per passo col C# (serve l'SDK .NET);
+    va lanciato dopo ogni modifica al nucleo finché vale il porting fedele;
+  - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
 
-La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx` e al topic
-`monogame` del repository, quando la versione web la sostituisce (fine della fase 1).
+La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx`, `Web/fedelta/`
+e al topic `monogame` del repository, nella PR subito dopo il porting del nucleo: .NET deve uscire il prima
+possibile.
 
 ## Lingua
 
 Testi dell'interfaccia, commenti nel codice, commit, PR e documentazione in italiano. I nomi nel codice
-seguono il dominio: dieta, tratti, generazione, energia, durata della vita.
+seguono il dominio: dieta, tratti, generazione, energia, durata della vita. Un'esecuzione dall'inizio è una
+«simulazione», mai una «corsa».
 
 ## Flusso di lavoro
 

@@ -1,0 +1,28 @@
+{
+  "name": "darwinizator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "tsc && vite",
+    "build": "tsc && tsc -p tsconfig.simulazione.json && vite build",
+    "preview": "vite preview",
+    "test": "node --test \"src/simulazione/**/*.test.ts\"",
+    "simulazioni": "node runner/simulazioni.ts",
+    "fedelta": "node fedelta/confronta.ts"
+  },
+  "devDependencies": {
+    "@types/howler": "^2.2.13",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "howler": "^2.2.4",
+    "navigo": "^8.11.1",
+    "pixi.js": "^8.23.0"
+  }
+}
