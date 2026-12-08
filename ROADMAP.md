@@ -27,7 +27,7 @@ non lascia un punto di partenza da misurare.
 | Aritmetica | I valori `float` del C# passano da `Math.fround` a ogni operazione | Senza, età ed energia arrivano alle soglie un passo dopo e il confronto col C# diverge. |
 | Prova di fedeltà | Confronto passo per passo col C# (`Web/fedelta`, `npm run fedelta`): l'harness compila i sorgenti di `Darwinizator/` senza modificarli, con un `Random` col seme al posto di `System.Random`, e confronta lo stato di ogni animale e vegetale al bit | Un confronto sulla forma delle curve non vede i difetti piccoli (un cadavere mangiato due volte), che sono proprio il punto di partenza della fase 2. Il riferimento è il C# su .NET 10, non la GUI su .NET Framework. |
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
-| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere a fine fase 1 se vale la pena. |
+| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere a fine fase 1 se vale la pena. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
 ### Prodotto
 
@@ -48,23 +48,25 @@ Da decidere prima di scrivere la UI, nella fase 1:
 - [x] Copiare lo starter in `Web/`, aggiornare le versioni delle librerie e rinominare (`darwinizator`).
 - [x] Portare il nucleo in TypeScript (`Animal`, `Mass`, `Generator`, `Evolutionator`, `Evaluator`,
   `Simulator`), con la stessa logica e gli stessi valori iniziali, più seme e passo fisso.
-- [ ] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
-  mondo 500×500 come in C#. Gli animali sbiadiscono man mano che perdono energia, i vegetali compaiono in
-  dissolvenza nei primi 0,5 di età (`GUI/HexToColorConverter.cs`).
-- [ ] Comandi del pannello C#: pausa, modalità debug, rendering spento.
-- [ ] Pannello statistiche: i contatori di oggi (nati, vivi, affamati, morti, generazione più lunga) e i
-  grafici dei tratti.
 - [x] Runner senza grafica in Node (`npm run corse`): N corse con semi diversi, e in uscita la distribuzione dei tratti per
   generazione (CSV o JSON). È lo strumento di misura della fase 2.
 - [x] Prova di fedeltà: identico al C# al bit, a ogni passo, su 10 semi per 18 000 passi (5 minuti simulati),
   e sul seme 4 fino a 521 426 animali vivi. Controprova: un cadavere reso non più mangiabile diverge entro
   il passo 1142 su tre semi su tre.
-- [ ] Togliere la parte C# per intero: `Darwinizator/`, `GUI/`, `Web/fedelta/` (senza il C# non ha più un
-  riferimento), `Darwinizator.sln`,
-  `Traits randomization study.xlsx`, il topic `monogame`; README riscritto in italiano, con la GIF
-  rifatta dalla versione web.
+- [ ] Togliere la parte C# per intero, nella PR subito dopo il porting del nucleo e prima della UI, perché
+  .NET esca il prima possibile: `Darwinizator/`, `GUI/`, `Web/fedelta/` (senza il C# non ha più un
+  riferimento), `Darwinizator.sln`, `Traits randomization study.xlsx`, il topic `monogame`. Il C# resta
+  nella storia git.
 - [ ] Attivare il code scanning con CodeQL (default setup), quando il C# è uscito e c'è solo TypeScript,
   e controllare che la prima analisi riesca: è già attivo sugli altri repository pubblici.
+- [ ] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
+  mondo 500×500 come in C#. Gli animali sbiadiscono man mano che perdono energia (trasparenza proporzionale
+  a energia / energia massima), i vegetali compaiono in dissolvenza nei primi 0,5 di età (era
+  `GUI/HexToColorConverter.cs`).
+- [ ] Comandi del pannello C#: pausa, modalità debug, rendering spento.
+- [ ] Pannello statistiche: i contatori di oggi (nati, vivi, affamati, morti, generazione più lunga) e i
+  grafici dei tratti.
+- [ ] README riscritto in italiano, con la GIF rifatta dalla versione web.
 
 ### 2. Revisione della simulazione
 

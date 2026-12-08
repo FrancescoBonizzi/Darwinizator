@@ -8,7 +8,7 @@ export function renderMenuPage(container: HTMLElement): void {
   container.innerHTML = `
     <main class="page">
       <h1 class="title">DARWINIZATOR</h1>
-      <p class="subtitle">Una frase che dice di cosa si tratta.</p>
+      <p class="subtitle">Erbivori, carnivori e vegetali: quali tratti sopravvivono?</p>
       <nav class="actions">
         <button id="btn-play" class="button">GIOCA</button>
         <button id="btn-audio" class="button button--secondary">ATTIVA AUDIO</button>

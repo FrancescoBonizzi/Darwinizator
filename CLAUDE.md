@@ -22,8 +22,9 @@ decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso
     va lanciato dopo ogni modifica al nucleo finché vale il porting fedele;
   - `npm run corse -- --help`: corse senza grafica, con le statistiche dei tratti per generazione.
 
-La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx` e al topic
-`monogame` del repository, quando la versione web la sostituisce (fine della fase 1).
+La parte C# si toglie per intero, insieme a `Darwinizator.sln`, `Traits randomization study.xlsx`, `Web/fedelta/`
+e al topic `monogame` del repository, nella PR subito dopo il porting del nucleo: .NET deve uscire il prima
+possibile.
 
 ## Lingua
 
