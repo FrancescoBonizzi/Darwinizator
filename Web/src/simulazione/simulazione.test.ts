@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ScrittoreStato } from "../../fedelta/stato.ts";
+import { ScrittoreStato } from "./stato.ts";
 import { CONFIGURAZIONE_C_SHARP } from "./configurazione.ts";
 import { Simulazione } from "./simulazione.ts";
 

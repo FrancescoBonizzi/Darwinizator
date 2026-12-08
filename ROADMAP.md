@@ -95,6 +95,9 @@ C#; ognuno si corregge con una misura prima e una dopo, prese col runner della f
 
 **Comportamento**
 
+- [ ] **Ogni animale tiene in memoria padre e madre**: la memoria cresce col totale dei nati, non coi vivi.
+  Se la selezione di un animale non mostra i genitori, bastano i loro nomi.
+
 - [ ] **Vede il primo, non il più vicino**: nemico, vegetale e alleato sono il primo della lista entro il
   raggio, quindi la preda fugge da un predatore qualunque.
 - [ ] **`Distance` restituisce il quadrato della distanza**: `SeeDistance = 10000` è un raggio di 100 px.

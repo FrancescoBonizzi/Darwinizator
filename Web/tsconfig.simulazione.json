@@ -11,5 +11,7 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/simulazione", "runner", "fedelta"]
+  "include": ["src/simulazione", "runner", "fedelta"],
+  // Annulla l'exclude dei test ereditato da tsconfig.json: qui i test si controllano.
+  "exclude": []
 }

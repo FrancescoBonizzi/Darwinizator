@@ -14,7 +14,8 @@ decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello stesso
 - `GUI/`: rendering MonoGame e pannello WinForms con i grafici (.NET Framework 4.7.2, solo Windows).
   Non si compila su macOS e non serve compilarlo.
 - `Web/`: la versione web (fase 1 della roadmap). Il nucleo della simulazione sta in `Web/src/simulazione/`,
-  TypeScript senza Pixi né DOM, perché gira anche in Node. Comandi, da `Web/`:
+  TypeScript senza Pixi né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build).
+  Comandi, da `Web/`:
   - `npm run build`: type-check del gioco e del nucleo, poi build;
   - `npm test`: test del nucleo (`node --test`);
   - `npm run fedelta -- [semi] [passi] [primo seme]`: confronto passo per passo col C# (serve l'SDK .NET);

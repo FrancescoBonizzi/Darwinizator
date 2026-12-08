@@ -1,12 +1,14 @@
-import type { Animale } from "../src/simulazione/dominio.ts";
-import type { Simulazione } from "../src/simulazione/simulazione.ts";
+import type { Animale } from "./dominio.ts";
+import type { Simulazione } from "./simulazione.ts";
 
-// Lo stato di un passo in una riga, nello stesso formato di cs/Program.cs: i float come bit esadecimali,
-// così due valori uguali sono uguali al bit e non alla stampa.
+// Lo stato di un passo in una riga, nello stesso formato di Web/fedelta/cs/Program.cs: i float come bit
+// esadecimali, così due valori uguali sono uguali al bit e non alla stampa.
 
 const vista = new DataView(new ArrayBuffer(4));
 
 function b(x: number): string {
+  // setFloat32 arrotonderebbe in silenzio un valore a cui manca Math.fround, e la riga coinciderebbe col C#.
+  if (Math.fround(x) !== x) throw new Error(`Valore non float32 nello stato: ${x}`);
   vista.setFloat32(0, x);
   return vista.getUint32(0).toString(16).toUpperCase().padStart(8, "0");
 }

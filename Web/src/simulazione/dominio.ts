@@ -5,7 +5,7 @@ export const f = Math.fround;
 export type Dieta = "carnivoro" | "erbivoro";
 export type Sesso = "maschio" | "femmina";
 
-/** Ordine in cui il C# scorre le specie (ordine d'inserimento nel `Dictionary`). */
+/** Ordine di creazione delle specie, quindi l'ordine in cui ogni passo le scorre (come il `Dictionary` del C#). */
 export const DIETE: readonly Dieta[] = ["carnivoro", "erbivoro"];
 
 export class Massa {

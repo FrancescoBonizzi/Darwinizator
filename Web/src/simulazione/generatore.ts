@@ -1,6 +1,6 @@
 import type { Casualita } from "./casualita.ts";
 import type { Configurazione } from "./configurazione.ts";
-import { f, Massa, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
+import { DIETE, f, Massa, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
 import type { Evoluzione } from "./evoluzione.ts";
 
 const COLORI: Record<Dieta, { maschio: string; femmina: string }> = {
@@ -26,7 +26,7 @@ export class Generatore {
   creaPopolazione(): Map<Dieta, Animale[]> {
     const coordinate = this.tutteLeCoordinate();
     const popolazione = new Map<Dieta, Animale[]>();
-    for (const dieta of ["carnivoro", "erbivoro"] as const) {
+    for (const dieta of DIETE) {
       const animali: Animale[] = [];
       for (let i = 0; i < this.config.popolazionePerSpecie; ++i) {
         const [x, y] = this.estraiCoordinata(coordinate);

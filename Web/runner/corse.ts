@@ -59,6 +59,10 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
       break;
     }
   }
+  // Estinzione ed esplosione cadono fra due campioni: senza quello finale il JSON non le mostra.
+  if (esito !== "completata") {
+    campioni.push(campiona(simulazione, secondiDaTick(simulazione.numeroPasso * config.durataPassoTick)));
+  }
   corse.push({ seme, esito, campioni });
   console.log(
     `seme ${seme}: ${esito} dopo ${simulazione.numeroPasso} passi in ${Math.round(performance.now() - inizio)} ms, ` +

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace Darwinizator
 {
@@ -10,6 +11,8 @@ namespace Darwinizator
         public static uint Seme;
         private uint _stato;
 
+        // NoInlining: se il JIT portasse il costruttore dentro il chiamante, il frame 1 non sarebbe più il .cctor.
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public Random()
         {
             // Il chiamante è il costruttore statico della classe che possiede il campo `_random`.

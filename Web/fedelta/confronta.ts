@@ -5,14 +5,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIGURAZIONE_C_SHARP } from "../src/simulazione/configurazione.ts";
 import { Simulazione } from "../src/simulazione/simulazione.ts";
-import { ScrittoreStato } from "./stato.ts";
+import { ScrittoreStato } from "../src/simulazione/stato.ts";
 
 // Confronta il porting col C# passo per passo: stesso seme, stesso stato a ogni passo, al bit.
 // Uso: npm run fedelta -- [numero di semi] [passi] [primo seme]. Serve l'SDK .NET.
 
-const numeroSemi = Number(process.argv[2] ?? 10);
-const passi = Number(process.argv[3] ?? 6000);
-const primoSeme = Number(process.argv[4] ?? 1);
+const numeroSemi = interoPositivo(process.argv[2] ?? "10", "numero di semi");
+const passi = interoPositivo(process.argv[3] ?? "6000", "passi");
+const primoSeme = interoPositivo(process.argv[4] ?? "1", "primo seme");
 const cartellaCs = join(dirname(fileURLToPath(import.meta.url)), "cs");
 const cartellaUscite = mkdtempSync(join(tmpdir(), "darwinizator-fedelta-"));
 
@@ -47,6 +47,13 @@ try {
 }
 
 if (divergenze > 0) process.exit(1);
+
+function interoPositivo(testo: string, nome: string): number {
+  const n = Number(testo);
+  // Un NaN qui farebbe girare zero semi e uscire con successo senza aver confrontato niente.
+  if (!Number.isInteger(n) || n < 1) throw new Error(`${nome}: serve un intero positivo, non «${testo}»`);
+  return n;
+}
 
 function descriviDifferenza(rigaCs: string, rigaTs: string): string {
   const cs = rigaCs.split("|");
