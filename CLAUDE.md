@@ -12,9 +12,13 @@ stesso cambio.
 Tutto il codice sta in `Web/`. Il nucleo della simulazione è in `Web/src/simulazione/`, TypeScript senza Pixi
 né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build). Comandi, da `Web/`:
 
-- `npm run dev`: il gioco nel browser (per ora lo scheletro dello starter: la simulazione arriva con la UI);
-- `npm run build`: type-check del gioco e del nucleo, poi build;
+- `npm run dev`: la simulazione nel browser;
+- `npm run build`: type-check dell'interfaccia e del nucleo, poi build (`dev` controlla solo l'interfaccia);
 - `npm run simulazioni -- --help`: simulazioni senza grafica, con le statistiche dei tratti per generazione.
+
+L'interfaccia legge soltanto le liste del nucleo: riordinarle, scriverci o chiamare i suoi generatori casuali
+cambia l'esito del seme. Dopo un cambio che tocca interfaccia e nucleo insieme, lo stato della pagina allo stesso
+passo dev'essere uguale a quello di Node: in sviluppo la pagina espone la simulazione come `schermata.simulazione`.
 
 ## Lingua
 
