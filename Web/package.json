@@ -13,14 +13,13 @@
     "simulazioni": "node runner/simulazioni.ts"
   },
   "devDependencies": {
-    "@types/howler": "^2.2.13",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
   "dependencies": {
-    "howler": "^2.2.4",
     "navigo": "^8.11.1",
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.23.0",
+    "uplot": "^1.6.32"
   }
 }

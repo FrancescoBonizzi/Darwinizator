@@ -1,8 +1,15 @@
 :root {
-  --ink: #e5e7eb;
-  --accent: #22d3ee;
-  /* Lo stesso colore del canvas: le bande del letterbox non si distinguono dal gioco. */
-  --background: #0b1220;
+  color-scheme: dark;
+  --testo: #e5e7eb;
+  --testo-tenue: #9aa7bd;
+  --accento: #22d3ee;
+  --sfondo: #0b1220;
+  --riquadro: #111a2b;
+  --bordo: #26334a;
+  --errore: #fca5a5;
+  /* Gli stessi colori delle linee in Grafici.ts. */
+  --carnivoro: #ff5a5a;
+  --erbivoro: #4a90ff;
   --font: system-ui, sans-serif;
 }
 
@@ -16,45 +23,42 @@
 
 * {
   -webkit-tap-highlight-color: transparent;
-  /* Niente zoom col doppio tocco: iOS ignora user-scalable=no del viewport; il pinch in Safari lo blocca main.ts. Lo scorrimento delle pagine resta. */
-  touch-action: manipulation;
 }
 
-/* Un gioco non si seleziona: niente evidenziazione al tocco lungo né menu di iOS. */
-html,
-body,
-* {
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--sfondo);
+  color: var(--testo);
+  font: 400 15px/1.45 var(--font);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-  -webkit-touch-callout: none;
 }
 
-img,
-svg,
-a,
-button {
-  -webkit-user-drag: none;
+:focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 2px;
 }
 
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: var(--background);
-  color: var(--ink);
-  font: 500 18px/1.5 var(--font);
+h2 {
+  font-size: 1rem;
+  font-weight: 650;
 }
 
-button {
-  font: inherit;
-  border: none;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-/* Pagine HTML: menu, game over. */
+/* Pagina iniziale e pagina d'errore. */
 .page {
   min-height: 100svh;
   display: flex;
@@ -64,136 +68,403 @@ button {
   gap: 24px;
   padding: 24px 16px;
   text-align: center;
+  font-size: 1.15rem;
 }
 
 .title {
   font-size: clamp(2rem, 8vw, 4rem);
-  letter-spacing: 0.05em;
-  color: var(--accent);
+  color: var(--accento);
 }
 
 .subtitle {
-  opacity: 0.8;
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(320px, 100%);
+  color: var(--testo-tenue);
 }
 
 .button {
+  display: inline-block;
   padding: 12px 24px;
   border-radius: 8px;
-  background: var(--accent);
-  color: var(--background);
+  background: var(--accento);
+  color: var(--sfondo);
   font-weight: 700;
+  text-decoration: none;
 }
 
-.button--secondary {
-  background: transparent;
-  color: var(--ink);
-  border: 2px solid var(--ink);
+/* Simulazione: il mondo resta fermo a sinistra mentre il pannello scorre. */
+.simulazione {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 20px;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
 
-.button.disabled {
-  opacity: 0.5;
-  pointer-events: none;
-  cursor: default;
-}
-
-.badge {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.scores {
-  display: flex;
-  gap: 32px;
-}
-
-.scores dt {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-.scores dd {
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-/* Partita. */
-#game-wrapper {
-  position: relative;
+.colonna-mondo {
+  position: sticky;
+  top: 20px;
+  /* Il mondo è quadrato: la larghezza si limita perché comandi e misure restino a schermo sotto di lui. */
   width: 100%;
-  /* svh e non vh: su mobile 100vh include la barra degli indirizzi, e il canvas verrebbe tagliato. */
-  height: 100svh;
-  /* Il margine dell'indicatore home dell'iPhone sta dentro l'altezza (box-sizing: border-box), e
-     resize() misura #game-container, che ne resta fuori. */
-  padding-bottom: env(safe-area-inset-bottom);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  max-width: calc(100svh - 160px);
+  min-width: 280px;
+  margin: 0 auto;
+}
+
+.mondo {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
   overflow: hidden;
 }
 
-@supports (height: 100dvh) {
-  #game-wrapper {
-    height: min(100dvh, 100svh);
-  }
-}
-
-#game-container {
+.mondo > canvas {
+  display: block;
   width: 100%;
   height: 100%;
+  cursor: crosshair;
+}
+
+.mondo--spento > canvas {
+  cursor: default;
+}
+
+.avviso,
+.avviso-disegno {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.avviso {
+  bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--bordo);
+  background: rgb(17 26 43 / 0.94);
+  font-weight: 600;
+}
+
+.avviso-disegno {
+  top: calc(50% - 0.75em);
+  color: var(--testo-tenue);
+}
+
+.comandi {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-canvas {
-  display: block;
-  /* Larghezza e altezza le decide resize() in gamebootstrap.ts. */
+.gruppo {
+  display: flex;
 }
 
-/* Nella partita nessun gesto del browser, bande del letterbox comprese: ogni tocco è del gioco. Solo qui e
-   non su ogni canvas, perché uno swipe partito da un canvas del menu deve farlo scorrere. */
-#game-wrapper,
-#game-wrapper * {
-  touch-action: none;
+.gruppo .comando {
+  border-radius: 0;
+  margin-left: -1px;
 }
 
-canvas.pixel-art {
-  image-rendering: pixelated;
+.gruppo .comando:first-child {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
 }
 
-#orientation-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: var(--background);
-  color: var(--ink);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.gruppo .comando:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.comando {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--riquadro);
+  white-space: nowrap;
+}
+
+.comando:hover:enabled {
+  border-color: var(--testo-tenue);
+}
+
+.comando[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--accento);
+  color: var(--accento);
+}
+
+.comando:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.comando--principale {
+  border-color: var(--accento);
+  background: var(--accento);
+  color: var(--sfondo);
+  font-weight: 650;
+}
+
+#pausa {
+  min-width: 6.5rem;
+}
+
+.misure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 12px;
+}
+
+.misure div {
+  display: flex;
+  gap: 8px;
+}
+
+dt,
+.nota,
+.invito {
+  color: var(--testo-tenue);
+}
+
+dd,
+.contatori td,
+.grafico strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.colonna-pannello {
+  display: grid;
   gap: 16px;
-  font-size: 20px;
 }
 
-#orientation-overlay.visible {
+.affiancati {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.riquadro {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  background: var(--riquadro);
+}
+
+.riquadro > h2 {
+  margin-bottom: 10px;
+}
+
+/* Avvio. */
+.riga-seme {
   display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
 }
 
-.rotate-icon {
-  width: 4rem;
-  height: 4rem;
-  animation: rotate-hint 1.5s linear infinite;
+.campo-seme {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 9rem;
+  color: var(--testo-tenue);
 }
 
-@keyframes rotate-hint {
-  to {
-    transform: rotate(360deg);
+input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--sfondo);
+  color: var(--testo);
+  /* Sotto i 16 px Safari su iPhone ingrandisce la pagina quando il campo prende il fuoco. */
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--errore);
+}
+
+.errore-campo {
+  color: var(--errore);
+  font-size: 0.87rem;
+}
+
+details {
+  margin-top: 12px;
+}
+
+summary {
+  color: var(--accento);
+}
+
+.gruppi-parametri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px 28px;
+  margin: 12px 0 16px;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.campo {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem;
+  align-items: center;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+}
+
+.campo .errore-campo {
+  grid-column: 1 / -1;
+  text-align: right;
+}
+
+/* Contatori e scheda. */
+.contatori {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.contatori th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.contatori th[scope="row"] {
+  color: var(--testo-tenue);
+}
+
+.contatori th[scope="col"],
+.contatori td {
+  text-align: right;
+}
+
+.contatori th[scope="col"] {
+  padding-left: 12px;
+}
+
+.contatori tr + tr > * {
+  padding-top: 6px;
+}
+
+.voce {
+  white-space: nowrap;
+}
+
+.voce::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.voce--carnivoro::before {
+  background: var(--carnivoro);
+}
+
+.voce--erbivoro::before {
+  background: var(--erbivoro);
+}
+
+.scheda h3 {
+  margin-bottom: 6px;
+  font-size: 1.15rem;
+}
+
+.scheda--morto h3 {
+  color: var(--testo-tenue);
+}
+
+.scheda-voci div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.scheda-voci dd {
+  text-align: right;
+}
+
+.collegamento {
+  border: 0;
+  background: none;
+  color: var(--accento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Grafici. */
+.grafici {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+  margin-top: 14px;
+}
+
+.grafico {
+  min-width: 0;
+}
+
+.grafico figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 0.87rem;
+}
+
+.grafico-titolo {
+  font-weight: 650;
+}
+
+.grafico-istante {
+  color: var(--testo-tenue);
+}
+
+.grafico-legenda {
+  display: flex;
+  gap: 14px;
+  flex-basis: 100%;
+  color: var(--testo-tenue);
+}
+
+.grafico-legenda strong {
+  color: var(--testo);
+}
+
+.grafico-area {
+  /* L'altezza di un grafico (ALTEZZA in Grafici.ts), così la pagina non salta mentre si creano. */
+  height: 150px;
+}
+
+@media (max-width: 860px) {
+  .simulazione {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .colonna-mondo {
+    position: static;
+    max-width: 640px;
   }
 }
