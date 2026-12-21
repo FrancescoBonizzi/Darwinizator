@@ -21,8 +21,8 @@ interface Parametro {
 // numero tondo di secondi, e rileggere un valore arrotondato cambierebbe l'esito del seme senza che nessuno abbia
 // toccato il campo.
 //
-// I limiti tengono fuori ciò che manda in errore la simulazione o la estingue al primo passo; i valori estremi dentro
-// i limiti possono comunque farla estinguere o esplodere. Restano fuori dal modulo le misure del mondo e degli
+// I limiti tengono fuori ciò che manda in errore la simulazione; i valori estremi dentro i limiti possono comunque
+// farla estinguere o esplodere in pochi passi. Restano fuori dal modulo le misure del mondo e degli
 // esseri, la durata del passo e i valori interni.
 const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
   {

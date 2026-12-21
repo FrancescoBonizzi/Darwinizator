@@ -34,6 +34,8 @@ export class SerieStorica {
     const ultimo = this.passi[this.passi.length - 1];
     if (ultimo !== undefined && (passo === ultimo || (!finale && passo < ultimo + this.distanzaMinima))) return;
 
+    // Prima di aggiungere e non dopo: il dimezzamento può scartare l'ultimo campione, e quello finale va tenuto.
+    if (this.passi.length >= MASSIMO_CAMPIONI) this.dimezza();
     this.passi.push(passo);
     this.tempi.push(secondiDaTick(passo * simulazione.config.durataPassoTick));
     for (const dieta of DIETE) {
@@ -48,7 +50,6 @@ export class SerieStorica {
         banda.basso.push(d === undefined ? null : d.media - d.deviazioneStandard);
       }
     }
-    if (this.passi.length >= MASSIMO_CAMPIONI) this.dimezza();
     ++this.versione;
   }
 
