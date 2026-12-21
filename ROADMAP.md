@@ -65,8 +65,37 @@ punto di partenza da misurare.
 
 ### 2. Revisione della simulazione
 
-L'analisi dettagliata arriva all'inizio di questa fase. Questi sono i difetti già trovati; ognuno si
-corregge con una misura prima e una dopo, prese col runner della fase 1.
+Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dopo, prese col runner della fase 1.
+
+**Analisi del 21 dicembre 2026**, su prototipi delle correzioni non ancora nel codice, simulazioni da 10 minuti:
+
+| Variante | Semi | Estinte | Esplose | Fino in fondo | Di cui con entrambe le specie |
+| --- | --- | --- | --- | --- | --- |
+| Simulazione di oggi | 100 | 59 | 39 | 2 | 0 |
+| Solo tratti mai sotto il 10% del valore iniziale | 100 | 60 | 37 | 3 | 0 |
+| Solo costi legati ai tratti | 100 | 47 | 50 | 3 | 0 |
+| Solo mutazione proporzionale (±10%) | 100 | 33 | 17 | 50 | 0 |
+| Solo nascita pagata dai genitori | 100 | 39 | 0 | 61 | 0 |
+| Solo il più vicino invece del primo | 100 | 13 | 84 | 3 | 0 |
+| Combinazione: nascita pagata, mutazione ±5%, il più vicino, costi, parametri nuovi | 40 | 2 | 0 | 38 | 17 |
+| Combinazione senza costi | 40 | 3 | 0 | 37 | 19 |
+| Combinazione, ogni tratto da un solo genitore | 40 | 10 | 0 | 30 | 1 |
+
+- **L'esplosione viene dall'energia creata alle nascite**, non dai tratti senza limiti: il figlio nasce con due
+  terzi della sua energia massima e i genitori non perdono niente. Un limite ai tratti non la ferma.
+- **Le quattro correzioni servono insieme**: togliendo dalla combinazione la nascita pagata, la mutazione
+  proporzionale, il più vicino o i parametri nuovi, nessun seme su 12 arriva in fondo con entrambe le specie, contro
+  7 su 12.
+- **Con la combinazione la selezione si vede**: negli erbivori l'intervallo di riproduzione scende del 4,6%, l'energia
+  massima sale del 6% e la soglia della fame del 4%, tutti oltre sei errori standard fra i semi.
+- **I costi non aiutano la convivenza ma frenano la crescita**: la velocità sale del 3,2% invece che del 7,8%.
+- Parametri nuovi: 40 fondatori per specie, 450 vegetali, pasto di un carnivoro 47, attacco 6, intervallo di
+  riproduzione 3,4, soglia della fame 40. Vengono da una ricerca a caso e sono stati provati su semi mai usati nella
+  ricerca; quanto reggano a piccoli spostamenti non è misurato. Costo del movimento provato: quello di oggi per
+  0,4 + 0,3·(velocità/100)² + 0,1·(vista/10000) + 0,1·(attacco/5) + 0,1·(difesa/5).
+
+Da decidere prima di scrivere il codice: se i genitori pagano la nascita, l'ampiezza della mutazione, la formula dei
+costi, i parametri di partenza e se ereditare la media o il tratto di un genitore.
 
 **Perché l'esperimento oggi non risponde**
 
@@ -77,6 +106,8 @@ corregge con una misura prima e una dopo, prese col runner della fase 1.
   l'intervallo di riproduzione degli erbivori scende sotto zero (−0,20 al passo 27 136 nel seme 4), da lì
   una coppia si riproduce a ogni passo e la popolazione esplode (da 302 a 521 426 erbivori in 84 passi,
   1,4 s simulati). Il runner ferma la simulazione oltre un tetto di animali vivi e la segna «esplosione».
+- [ ] **La nascita crea energia**: il figlio nasce con due terzi della sua energia massima, i genitori non pagano
+  niente (`accoppia` in `valutatore.ts`). È la causa delle esplosioni.
 - [ ] **I tratti non hanno costo**: muoversi e attaccare consumano un'energia fissa, indipendente da
   velocità, forza o massa (`pagaMovimento` e `attacca` in `valutatore.ts`). Senza un costo non c'è un
   compromesso da selezionare, e tutti i tratti salgono insieme.
