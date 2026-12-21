@@ -85,7 +85,7 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
   terzi della sua energia massima e i genitori non perdono niente. Un limite ai tratti non la ferma.
 - **Le quattro correzioni servono insieme**: togliendo dalla combinazione la nascita pagata, la mutazione
   proporzionale, il più vicino o i parametri nuovi, nessun seme su 12 arriva in fondo con entrambe le specie, contro
-  7 su 12.
+  7 su 12. Senza la nascita pagata i semi misurati sono 10: gli altri 2 erano troppo lenti per finire.
 - **Con la combinazione la selezione si vede**: negli erbivori l'intervallo di riproduzione scende del 4,6%, l'energia
   massima sale del 6% e la soglia della fame del 4%, tutti oltre sei errori standard fra i semi.
 - **I costi non aiutano la convivenza ma frenano la crescita**: la velocità sale del 3,2% invece che del 7,8%.
