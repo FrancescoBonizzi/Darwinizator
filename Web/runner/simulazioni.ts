@@ -1,13 +1,14 @@
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { CONFIGURAZIONE_INIZIALE, secondiDaTick } from "../src/simulazione/configurazione.ts";
+import { esitoDi, TETTO_VIVI, type Esito } from "../src/simulazione/esito.ts";
 import { Simulazione } from "../src/simulazione/simulazione.ts";
 import { campiona, type Campione } from "../src/simulazione/statistiche.ts";
 
 const AIUTO = `Simulazioni senza grafica: per ogni seme, un campione per secondo simulato (vivi, affamati, nati, morti e
 media e deviazione standard dei tratti dei vivi, per specie e generazione).
 
-  npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto 5000] [--uscita simulazioni.json]
+  npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto ${TETTO_VIVI}] [--uscita simulazioni.json]
 
 La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
 limite inferiore ai tratti, l'intervallo di riproduzione può scendere sotto zero e la popolazione esplode
@@ -18,7 +19,7 @@ const { values } = parseArgs({
     semi: { type: "string", default: "10" },
     "primo-seme": { type: "string", default: "1" },
     secondi: { type: "string", default: "600" },
-    tetto: { type: "string", default: "5000" },
+    tetto: { type: "string", default: String(TETTO_VIVI) },
     uscita: { type: "string", default: "simulazioni.json" },
     help: { type: "boolean", default: false },
   },
@@ -36,8 +37,7 @@ const tetto = intero(values.tetto, "--tetto");
 const config = CONFIGURAZIONE_INIZIALE;
 const passi = Math.ceil(secondi / secondiDaTick(config.durataPassoTick));
 
-type Esito = "completamento" | "estinzione" | "esplosione";
-const simulazioni: { seme: number; esito: Esito; campioni: Campione[] }[] = [];
+const simulazioni: { seme: number; esito: Esito | "completamento"; campioni: Campione[] }[] = [];
 for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   const inizio = performance.now();
   const simulazione = new Simulazione(config, seme);
@@ -46,22 +46,15 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
     const secondo = secondiDaTick(simulazione.numeroPasso * config.durataPassoTick);
     campioni.push(campiona(simulazione, secondo));
   });
-  let esito: Esito = "completamento";
-  for (let p = 0; p < passi; ++p) {
+  let interruzione: Esito | null = null;
+  for (let p = 0; p < passi && interruzione === null; ++p) {
     simulazione.passo();
-    const vivi = simulazione.specie("carnivoro").length + simulazione.specie("erbivoro").length;
-    if (vivi === 0) {
-      esito = "estinzione";
-      break;
-    }
-    if (vivi > tetto) {
-      esito = "esplosione";
-      break;
-    }
+    interruzione = esitoDi(simulazione, tetto);
   }
+  const esito = interruzione ?? "completamento";
   // Estinzione ed esplosione cadono quasi sempre fra due campioni: senza quello finale il JSON non le mostra.
   const secondoFinale = secondiDaTick(simulazione.numeroPasso * config.durataPassoTick);
-  if (esito !== "completamento" && campioni.at(-1)?.secondo !== secondoFinale) {
+  if (interruzione !== null && campioni.at(-1)?.secondo !== secondoFinale) {
     campioni.push(campiona(simulazione, secondoFinale));
   }
   simulazioni.push({ seme, esito, campioni });
