@@ -1,12 +1,11 @@
-import { CONFIGURAZIONE_INIZIALE, type Configurazione } from "../simulazione/configurazione.ts";
+import { CONFIGURAZIONE_INIZIALE, type Configurazione, type Fondatori } from "../simulazione/configurazione.ts";
+import { DIETE, type Dieta } from "../simulazione/dominio.ts";
 import { crea, trova } from "./dom.ts";
-import { DESCRIZIONE_TRATTI, numero } from "./testi.ts";
+import { DESCRIZIONE_TRATTI, NOME_SPECIE, numero } from "./testi.ts";
 
 const SEME_MASSIMO = 0xffffffff;
-const TICK_AL_SECONDO = 10_000_000;
 
-interface Parametro {
-  readonly chiave: keyof Configurazione;
+interface Campo {
   readonly etichetta: string;
   readonly unita?: string;
   readonly minimo: number;
@@ -17,32 +16,59 @@ interface Parametro {
   readonly daMostra?: (valore: number) => number;
 }
 
+type ChiaveComune = Exclude<keyof Configurazione, "fondatori">;
+
+/** Un valore della configurazione, o dei fondatori di una specie. */
+type Parametro = Campo &
+  ({ readonly chiave: ChiaveComune } | { readonly specie: Dieta; readonly chiave: keyof Fondatori });
+
 const PERCENTUALE = {
-  inMostra: (frazione: number): number => frazione * 100,
+  // Senza arrotondare, 0,55 si mostrerebbe come 55,00000000000001.
+  inMostra: (frazione: number): number => Number((frazione * 100).toFixed(9)),
   daMostra: (percento: number): number => percento / 100,
 };
+
+const PARAMETRI_FONDATORI: readonly (Campo & { readonly chiave: keyof Fondatori })[] = [
+  { chiave: "quanti", etichetta: "Quanti", minimo: 1, massimo: 500, intero: true },
+  { chiave: "durataVita", ...DESCRIZIONE_TRATTI.durataVita, minimo: 1, massimo: 1000 },
+  { chiave: "velocita", ...DESCRIZIONE_TRATTI.velocita, minimo: 0, massimo: 1000 },
+  { chiave: "distanzaVista", ...DESCRIZIONE_TRATTI.distanzaVista, minimo: 0, massimo: 500_000 },
+  { chiave: "attacco", ...DESCRIZIONE_TRATTI.attacco, minimo: 0, massimo: 100 },
+  { chiave: "difesa", ...DESCRIZIONE_TRATTI.difesa, minimo: 0, massimo: 100 },
+  { chiave: "intervalloRiproduzione", ...DESCRIZIONE_TRATTI.intervalloRiproduzione, minimo: 1, massimo: 1000 },
+  { chiave: "energiaMassima", ...DESCRIZIONE_TRATTI.energiaMassima, minimo: 1, massimo: 1000 },
+  { chiave: "sogliaFame", ...DESCRIZIONE_TRATTI.sogliaFame, minimo: 0, massimo: 1000 },
+];
 
 // NOTE: i valori si mostrano come stanno nella configurazione, senza convertire l'età in secondi: il passo non è un
 // numero tondo di secondi, e rileggere un valore arrotondato cambierebbe l'esito del seme senza che nessuno abbia
 // toccato il campo.
 //
 // I limiti tengono fuori ciò che manda in errore la simulazione; i valori estremi dentro i limiti possono comunque
-// farla estinguere o esplodere in pochi passi. Restano fuori dal modulo le misure del mondo e degli
-// esseri, la durata del passo e i valori interni.
+// farla estinguere o esplodere in pochi passi. Restano fuori dal modulo le misure del mondo e degli esseri, la durata
+// del passo e i valori interni.
 const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
   {
-    titolo: "Popolazione",
+    titolo: "Vegetali",
     parametri: [
-      { chiave: "popolazionePerSpecie", etichetta: "Fondatori per specie", minimo: 1, massimo: 500, intero: true },
       { chiave: "numeroVegetali", etichetta: "Vegetali", minimo: 0, massimo: 2000, intero: true },
+      { chiave: "ricrescitaVegetali", etichetta: "Ricrescita dei vegetali", unita: "al s", minimo: 0, massimo: 2000 },
+    ],
+  },
+  {
+    titolo: "Evoluzione",
+    parametri: [
+      // Oltre il 100% un tratto potrebbe scendere sotto zero.
+      { chiave: "ampiezzaMutazione", etichetta: "Mutazione", unita: "± %", minimo: 0, massimo: 50, ...PERCENTUALE },
+      { chiave: "invecchiamentoPerPasso", etichetta: "Invecchiamento", unita: "a passo", minimo: 0.001, massimo: 1 },
       {
-        chiave: "intervalloGenerazioneVegetaliTick",
-        etichetta: "Ricrescita dei vegetali",
-        unita: "s",
+        chiave: "dadoCombattimentoMaxEscluso",
+        etichetta: "Facce del dado di combattimento",
         minimo: 1,
-        massimo: 600,
-        inMostra: (tick) => tick / TICK_AL_SECONDO,
-        daMostra: (secondi) => Math.round(secondi * TICK_AL_SECONDO),
+        massimo: 100,
+        intero: true,
+        inMostra: (maxEscluso) => maxEscluso - 1,
+        daMostra: (facce) => facce + 1,
       },
     ],
   },
@@ -63,38 +89,50 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
         ...PERCENTUALE,
       },
       { chiave: "costoEnergeticoAttacco", etichetta: "Costo dell'attacco", minimo: 0, massimo: 100 },
-    ],
-  },
-  {
-    titolo: "Tratti dei fondatori",
-    parametri: [
-      { chiave: "durataVita", ...DESCRIZIONE_TRATTI.durataVita, minimo: 1, massimo: 1000 },
-      { chiave: "velocita", ...DESCRIZIONE_TRATTI.velocita, minimo: 0, massimo: 1000 },
-      { chiave: "distanzaVista", ...DESCRIZIONE_TRATTI.distanzaVista, minimo: 0, massimo: 500_000 },
-      { chiave: "attacco", ...DESCRIZIONE_TRATTI.attacco, minimo: 0, massimo: 100 },
-      { chiave: "difesa", ...DESCRIZIONE_TRATTI.difesa, minimo: 0, massimo: 100 },
-      { chiave: "intervalloRiproduzione", ...DESCRIZIONE_TRATTI.intervalloRiproduzione, minimo: 1, massimo: 1000 },
-      { chiave: "energiaMassima", ...DESCRIZIONE_TRATTI.energiaMassima, minimo: 1, massimo: 1000 },
-      { chiave: "sogliaFame", ...DESCRIZIONE_TRATTI.sogliaFame, minimo: 0, massimo: 1000 },
-    ],
-  },
-  {
-    titolo: "Evoluzione",
-    parametri: [
-      // Oltre il 100% un tratto potrebbe scendere sotto zero.
-      { chiave: "ampiezzaMutazione", etichetta: "Mutazione", unita: "± %", minimo: 0, massimo: 50, ...PERCENTUALE },
-      { chiave: "invecchiamentoPerPasso", etichetta: "Invecchiamento", unita: "a passo", minimo: 0.001, massimo: 1 },
       {
-        chiave: "dadoCombattimentoMaxEscluso",
-        etichetta: "Facce del dado di combattimento",
+        chiave: "quotaEnergiaNascita",
+        etichetta: "Energia data a un figlio",
+        unita: "% della massima",
         minimo: 1,
         massimo: 100,
-        intero: true,
-        inMostra: (maxEscluso) => maxEscluso - 1,
-        daMostra: (facce) => facce + 1,
+        ...PERCENTUALE,
       },
     ],
   },
+  {
+    titolo: "Caccia e fuga",
+    parametri: [
+      {
+        chiave: "quotaVistaFuga",
+        etichetta: "Distanza di fuga",
+        unita: "% della vista",
+        minimo: 0,
+        massimo: 100,
+        ...PERCENTUALE,
+      },
+      {
+        chiave: "caloCorsaEta",
+        etichetta: "Corsa persa da giovani e vecchi",
+        unita: "%",
+        minimo: 0,
+        massimo: 100,
+        ...PERCENTUALE,
+      },
+      {
+        chiave: "caloCorsaDigiuno",
+        etichetta: "Corsa persa a digiuno",
+        unita: "%",
+        minimo: 0,
+        massimo: 100,
+        ...PERCENTUALE,
+      },
+      { chiave: "intervalloCambioDirezione", etichetta: "Cambio di direzione", unita: "s", minimo: 0.1, massimo: 600 },
+    ],
+  },
+  ...DIETE.map((specie) => ({
+    titolo: `Fondatori ${NOME_SPECIE[specie].plurale.toLowerCase()}`,
+    parametri: PARAMETRI_FONDATORI.map((parametro) => ({ ...parametro, specie })),
+  })),
 ];
 
 /** Un campo numerico col suo messaggio d'errore. */
@@ -180,7 +218,11 @@ export class ModuloAvvio {
   /** Seme e configurazione nei campi, o null: allora il primo campo sbagliato è visibile e ha il fuoco. */
   leggi(): { seme: number; config: Configurazione } | null {
     const seme = this.seme.leggi();
-    const valori: Partial<Record<keyof Configurazione, number>> = {};
+    const valori: Partial<Record<ChiaveComune, number>> = {};
+    const fondatori: Record<Dieta, Record<keyof Fondatori, number>> = {
+      carnivoro: { ...CONFIGURAZIONE_INIZIALE.fondatori.carnivoro },
+      erbivoro: { ...CONFIGURAZIONE_INIZIALE.fondatori.erbivoro },
+    };
     let sbagliato: CampoNumerico | null = seme === null ? this.seme : null;
     for (const { parametro, campo } of this.parametri) {
       const valore = campo.leggi();
@@ -188,14 +230,16 @@ export class ModuloAvvio {
         if (sbagliato === null) this.dettagli.open = true;
         sbagliato ??= campo;
       } else {
-        valori[parametro.chiave] = parametro.daMostra?.(valore) ?? valore;
+        const letto = parametro.daMostra?.(valore) ?? valore;
+        if ("specie" in parametro) fondatori[parametro.specie][parametro.chiave] = letto;
+        else valori[parametro.chiave] = letto;
       }
     }
     if (seme === null || sbagliato !== null) {
       sbagliato?.input.focus();
       return null;
     }
-    return { seme, config: { ...CONFIGURAZIONE_INIZIALE, ...valori } };
+    return { seme, config: { ...CONFIGURAZIONE_INIZIALE, ...valori, fondatori } };
   }
 
   // Il seme si sceglie fuori dalla simulazione, che di suo non chiama mai Math.random.
@@ -205,7 +249,10 @@ export class ModuloAvvio {
 
   private ripristina(): void {
     for (const { parametro, campo } of this.parametri) {
-      const valore = CONFIGURAZIONE_INIZIALE[parametro.chiave];
+      const valore =
+        "specie" in parametro
+          ? CONFIGURAZIONE_INIZIALE.fondatori[parametro.specie][parametro.chiave]
+          : CONFIGURAZIONE_INIZIALE[parametro.chiave];
       campo.scrivi(parametro.inMostra?.(valore) ?? valore);
     }
   }
@@ -214,9 +261,9 @@ export class ModuloAvvio {
     const riga = crea("label", "campo");
     const unita = parametro.unita === undefined || parametro.unita === "" ? "" : ` (${parametro.unita})`;
     const input = crea("input");
-    input.name = parametro.chiave;
+    input.name = "specie" in parametro ? `${parametro.specie}-${parametro.chiave}` : parametro.chiave;
     const errore = crea("span", "errore-campo");
-    errore.id = `errore-${parametro.chiave}`;
+    errore.id = `errore-${input.name}`;
     input.setAttribute("aria-describedby", errore.id);
     riga.append(crea("span", "", `${parametro.etichetta}${unita}`), input, errore);
     const campo = new CampoNumerico(input, errore, parametro.minimo, parametro.massimo, parametro.intero ?? false);

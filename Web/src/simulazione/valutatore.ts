@@ -4,14 +4,11 @@ import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from
 import type { Generatore } from "./generatore.ts";
 
 /** Si corre per inseguire la preda e per fuggire, anche quando la via di fuga è occupata e ci si muove verso altri. */
-export type Andatura = "camminando" | "correndo";
+export type Andatura = "fermo" | "camminando" | "correndo";
 
 // Le regole di un singolo animale, difetti compresi (ROADMAP.md, fase 2):
 // - fra gli alleati si sceglie il primo della lista entro il raggio, non il più vicino;
-// - un genitore che non ha abbastanza energia per la nascita muore, e la parte che manca nasce dal nulla;
-// - chi muore attaccando ma uccide la preda la mangia, e sopravvive;
-// - la griglia ha celle da 1 px e si controlla solo la cella di destinazione;
-// - ci si muove solo in diagonale.
+// - la griglia ha celle da 1 px e si controlla solo la cella di destinazione.
 export class Valutatore {
   private readonly config: Configurazione;
   private readonly casualita: Casualita;
@@ -25,6 +22,11 @@ export class Valutatore {
   private readonly consumoCorrendo: number;
   private readonly quotaVelocitaCamminando: number;
   private readonly costoAttacco: number;
+  private readonly caloCorsaEta: number;
+  private readonly caloCorsaDigiuno: number;
+  private readonly quotaVistaFugaAlQuadrato: number;
+  /** Metà ciascuno. */
+  private readonly quotaNascitaPerGenitore: number;
   private readonly invecchiamento: number;
   private readonly tolleranza: number;
 
@@ -45,6 +47,10 @@ export class Valutatore {
     this.consumoCorrendo = f(config.consumoCorrendo);
     this.quotaVelocitaCamminando = f(config.quotaVelocitaCamminando);
     this.costoAttacco = f(config.costoEnergeticoAttacco);
+    this.caloCorsaEta = f(config.caloCorsaEta);
+    this.caloCorsaDigiuno = f(config.caloCorsaDigiuno);
+    this.quotaVistaFugaAlQuadrato = f(f(config.quotaVistaFuga) * f(config.quotaVistaFuga));
+    this.quotaNascitaPerGenitore = f(f(config.quotaEnergiaNascita) / 2);
     this.invecchiamento = f(config.invecchiamentoPerPasso);
     this.tolleranza = f(config.tolleranzaCollisione);
 
@@ -58,12 +64,20 @@ export class Valutatore {
   distanzaAlQuadrato(a: ConMassa, b: ConMassa): number {
     const dx = f(a.massa.posX - b.massa.posX);
     const dy = f(a.massa.posY - b.massa.posY);
-    return f(dx * dx + dy * dy);
+    return f(f(dx * dx) + f(dy * dy));
   }
 
   nemicoPiuVicino(animale: Animale): Animale | null {
     const nemici = this.popolazione.get(animale.dieta === "carnivoro" ? "erbivoro" : "carnivoro") ?? [];
     return this.piuVicino(animale, nemici, (nemico) => this.morto(nemico));
+  }
+
+  /** Il predatore più vicino, se è abbastanza vicino da fuggire: più lontano, fuggire costa e non serve ancora. */
+  predatoreDaFuggire(animale: Animale): Animale | null {
+    const predatore = this.nemicoPiuVicino(animale);
+    if (predatore === null) return null;
+    const allarme = f(animale.distanzaVista * this.quotaVistaFugaAlQuadrato);
+    return this.distanzaAlQuadrato(predatore, animale) <= allarme ? predatore : null;
   }
 
   vegetalePiuVicino(animale: Animale): Vegetale | null {
@@ -101,31 +115,81 @@ export class Valutatore {
     return null;
   }
 
+  /** Verso il bersaglio, senza superarlo. */
   avvicina(chi: Animale, verso: ConMassa, andatura: Andatura, durataPassoS: number): boolean {
     const passo = this.spostamento(chi, andatura, durataPassoS);
-    const dx = chi.massa.posX <= verso.massa.posX ? passo : -passo;
-    const dy = chi.massa.posY <= verso.massa.posY ? passo : -passo;
-    return this.sposta(chi, dx, dy);
+    const dx = f(verso.massa.posX - chi.massa.posX);
+    const dy = f(verso.massa.posY - chi.massa.posY);
+    const distanza = this.volgi(chi, dx, dy);
+    if (distanza === 0) return false;
+    if (distanza <= passo) return this.sposta(chi, dx, dy);
+    return this.avanza(chi, passo);
   }
 
+  /** Dalla parte opposta; chi è nello stesso punto del predatore prosegue nella sua direzione. */
   fuggi(chi: Animale, da: Animale, durataPassoS: number): boolean {
-    const passo = this.spostamento(chi, "correndo", durataPassoS);
-    const dx = chi.massa.posX <= da.massa.posX ? -passo : passo;
-    const dy = chi.massa.posY <= da.massa.posY ? -passo : passo;
-    return this.sposta(chi, dx, dy);
+    this.volgi(chi, f(chi.massa.posX - da.massa.posX), f(chi.massa.posY - da.massa.posY));
+    return this.avanza(chi, this.spostamento(chi, "correndo", durataPassoS));
   }
 
-  muoviACaso(chi: Animale, durataPassoS: number): boolean {
-    const segnoX = this.casualita.prossimoDouble() >= 0.5 ? 1 : -1;
-    const segnoY = this.casualita.prossimoDouble() >= 0.5 ? 1 : -1;
+  /** Cammina dritto, e cambia direzione ogni tanto, ai bordi e quando trova la strada occupata. */
+  vaga(chi: Animale, durataPassoS: number): void {
+    if (this.casualita.prossimoDouble() < durataPassoS / this.config.intervalloCambioDirezione) this.voltaACaso(chi);
     const passo = this.spostamento(chi, "camminando", durataPassoS);
-    return this.sposta(chi, segnoX * passo, segnoY * passo);
+    const m = chi.massa;
+    const dx = f(chi.direzioneX * passo);
+    const dy = f(chi.direzioneY * passo);
+    const x = f(m.posX + dx);
+    const y = f(m.posY + dy);
+    // Arrivato al bordo rimbalza dal passo dopo.
+    if (x < 0 || x > this.config.larghezzaMondo - m.larghezza) chi.direzioneX = f(-chi.direzioneX);
+    if (y < 0 || y > this.config.altezzaMondo - m.altezza) chi.direzioneY = f(-chi.direzioneY);
+    if (!this.sposta(chi, dx, dy)) this.voltaACaso(chi);
   }
 
-  /** In px su ciascun asse. */
+  /** Volge l'animale lungo il vettore e ne restituisce la lunghezza; se è zero la direzione non cambia. */
+  private volgi(chi: Animale, dx: number, dy: number): number {
+    const lunghezza = f(Math.sqrt(f(f(dx * dx) + f(dy * dy))));
+    if (lunghezza > 0) {
+      chi.direzioneX = f(dx / lunghezza);
+      chi.direzioneY = f(dy / lunghezza);
+    }
+    return lunghezza;
+  }
+
+  /**
+   * Un punto a caso nel cerchio, scartando quelli fuori e quelli troppo vicini al centro.
+   * WARNING: niente seno e coseno: possono differire fra un motore JavaScript e l'altro, e con loro l'esito del seme.
+   * La radice quadrata invece è esatta per specifica.
+   */
+  private voltaACaso(chi: Animale): void {
+    let x: number;
+    let y: number;
+    let quadrato: number;
+    do {
+      x = f(this.casualita.prossimoDouble() * 2 - 1);
+      y = f(this.casualita.prossimoDouble() * 2 - 1);
+      quadrato = f(f(x * x) + f(y * y));
+    } while (quadrato > 1 || quadrato < 0.01);
+    this.volgi(chi, x, y);
+  }
+
+  private avanza(chi: Animale, passo: number): boolean {
+    return this.sposta(chi, f(chi.direzioneX * passo), f(chi.direzioneY * passo));
+  }
+
+  /** In px, nella direzione del movimento. */
   private spostamento(chi: Animale, andatura: Andatura, durataPassoS: number): number {
-    const velocita = andatura === "correndo" ? chi.velocita : f(chi.velocita * this.quotaVelocitaCamminando);
-    return f(velocita * durataPassoS);
+    const quota = andatura === "correndo" ? this.vigore(chi) : this.quotaVelocitaCamminando;
+    return f(f(chi.velocita * quota) * durataPassoS);
+  }
+
+  /** Frazione della velocità di corsa: giovani, vecchi e denutriti corrono meno. */
+  private vigore(animale: Animale): number {
+    const digiuno = f(1 - f(animale.energia / animale.energiaMassima));
+    // Da -1 alla nascita a 1 a fine vita.
+    const eta = f(f(f(2 * animale.eta) / animale.durataVita) - 1);
+    return f(f(1 - f(this.caloCorsaDigiuno * digiuno)) * f(1 - f(this.caloCorsaEta * f(eta * eta))));
   }
 
   /** Dentro il mondo; fermo, e restituisce false, se la destinazione si sovrappone a un altro animale. */
@@ -151,14 +215,15 @@ export class Valutatore {
     return false;
   }
 
-  /** L'energia con cui nasce il figlio la danno i genitori, metà ciascuno. */
+  /** L'energia con cui nasce il figlio la danno i genitori: ognuno la stessa quota della propria energia massima. */
   accoppia(padre: Animale, madre: Animale): Animale {
-    const figlio = this.generatore.creaFiglio(padre, madre);
-    const meta = f(figlio.energia / 2);
-    padre.energia = f(padre.energia - meta);
-    madre.energia = f(madre.energia - meta);
+    const delPadre = this.energiaPerFiglio(padre);
+    const dellaMadre = this.energiaPerFiglio(madre);
+    const figlio = this.generatore.creaFiglio(padre, madre, f(delPadre + dellaMadre));
+    padre.energia = f(padre.energia - delPadre);
+    madre.energia = f(madre.energia - dellaMadre);
     // Dall'età di adesso e non dalla scadenza passata: chi è rimasto a lungo senza partner farebbe in pochi passi tutti
-    // i figli arretrati, pagandoli con la vita.
+    // i figli arretrati.
     padre.prossimaEtaRiproduzione = f(padre.eta + padre.intervalloRiproduzione);
     madre.prossimaEtaRiproduzione = f(madre.eta + madre.intervalloRiproduzione);
     this.cella(figlio.massa.posX, figlio.massa.posY).push(figlio);
@@ -174,44 +239,60 @@ export class Valutatore {
     if (colpo < 0) attaccante.energia = f(attaccante.energia + colpo);
     else if (colpo > 0) attaccato.energia = f(attaccato.energia - colpo);
 
-    attaccante.energia = f(attaccante.energia - this.costoAttacco);
-    attaccato.energia = f(attaccato.energia - this.costoAttacco);
+    const sforzoAttacco = f(attaccante.attacco / CORPO_DI_RIFERIMENTO.attacco);
+    const sforzoDifesa = f(attaccato.difesa / CORPO_DI_RIFERIMENTO.difesa);
+    attaccante.energia = f(attaccante.energia - f(this.costoAttacco * sforzoAttacco));
+    attaccato.energia = f(attaccato.energia - f(this.costoAttacco * sforzoDifesa));
   }
 
   mangiaVegetale(animale: Animale, vegetale: Vegetale): void {
-    this.nutri(animale);
+    this.nutri(animale, this.pasto(animale));
     vegetale.mangiato = true;
   }
 
   mangiaAnimale(animale: Animale, preda: Animale): void {
-    this.nutri(animale);
+    const taglia = f(preda.energiaMassima / CORPO_DI_RIFERIMENTO.energiaMassima);
+    this.nutri(animale, f(this.pasto(animale) * taglia));
     preda.energia = f(this.config.energiaAnimaleMangiato);
   }
 
-  private nutri(animale: Animale): void {
-    const pasto = animale.dieta === "erbivoro" ? this.config.energiaPerPastoVegetale : this.config.energiaPerPastoAnimale;
-    animale.energia = f(animale.energia + f(pasto));
-    if (animale.energia > animale.energiaMassima) animale.energia = animale.energiaMassima;
+  /** Chi non ha fame mangia lo stesso, se un pasto non va sprecato. Per la carne conta la resa di riferimento. */
+  haPostoPerUnPasto(animale: Animale): boolean {
+    return f(animale.energia + this.pasto(animale)) <= animale.energiaMassima;
+  }
+
+  private pasto(animale: Animale): number {
+    return f(animale.dieta === "erbivoro" ? this.config.energiaPerPastoVegetale : this.config.energiaPerPastoAnimale);
+  }
+
+  private nutri(animale: Animale, energia: number): void {
+    animale.energia = Math.min(animale.energiaMassima, f(animale.energia + energia));
   }
 
   /**
-   * Una volta per passo, con le stesse leggi per le due specie: vivere costa di più a chi ha più riserva, attacco e
-   * difesa; muoversi costa in base all'andatura, anche a chi trova la destinazione occupata.
+   * Una volta per passo, con le stesse leggi per le due specie: vivere costa in base ai tratti, muoversi in base
+   * all'andatura, anche a chi trova la destinazione occupata. Chi corre fa lo sforzo della sua velocità piena anche
+   * quando età e digiuno lo rallentano.
    */
   consuma(animale: Animale, andatura: Andatura, durataPassoS: number): void {
     const pesi = PESI_CONSUMO_BASE;
     const riferimento = CORPO_DI_RIFERIMENTO;
-    const riserva = f(f(pesi.energiaMassima) * f(animale.energiaMassima / riferimento.energiaMassima));
-    const attacco = f(f(pesi.attacco) * f(animale.attacco / riferimento.attacco));
-    const difesa = f(f(pesi.difesa) * f(animale.difesa / riferimento.difesa));
-    const vivere = f(this.consumoBase * f(f(f(f(pesi.fisso) + riserva) + attacco) + difesa));
-
-    const velocita = f(animale.velocita / riferimento.velocita);
-    const muoversi =
-      andatura === "correndo"
-        ? f(this.consumoCorrendo * f(velocita * velocita))
-        : f(this.consumoCamminando * velocita);
+    let corpo = f(pesi.fisso);
+    corpo = f(corpo + quota(pesi.energiaMassima, animale.energiaMassima, riferimento.energiaMassima));
+    corpo = f(corpo + quota(pesi.attacco, animale.attacco, riferimento.attacco));
+    corpo = f(corpo + quota(pesi.difesa, animale.difesa, riferimento.difesa));
+    corpo = f(corpo + quota(pesi.raggioVista, f(Math.sqrt(animale.distanzaVista)), riferimento.raggioVista));
+    corpo = f(corpo + quota(pesi.durataVita, animale.durataVita, riferimento.durataVita));
+    corpo = f(corpo + quota(pesi.fertilita, riferimento.intervalloRiproduzione, animale.intervalloRiproduzione));
+    const vivere = f(this.consumoBase * corpo);
+    const muoversi = this.consumoDelMovimento(f(animale.velocita / riferimento.velocita), andatura);
     animale.energia = f(animale.energia - f(f(vivere + muoversi) * durataPassoS));
+  }
+
+  private consumoDelMovimento(velocita: number, andatura: Andatura): number {
+    if (andatura === "fermo") return 0;
+    if (andatura === "camminando") return f(this.consumoCamminando * velocita);
+    return f(this.consumoCorrendo * f(velocita * velocita));
   }
 
   invecchia(essere: { eta: number }): void {
@@ -222,8 +303,16 @@ export class Valutatore {
     return chi.massa.interseca(conChi.massa);
   }
 
+  /** Ha l'età, e dopo aver dato la sua parte al figlio non avrebbe fame. */
   prontoARiprodursi(animale: Animale): boolean {
-    return animale.eta >= animale.prossimaEtaRiproduzione;
+    return (
+      animale.eta >= animale.prossimaEtaRiproduzione &&
+      f(animale.energia - this.energiaPerFiglio(animale)) > animale.sogliaFame
+    );
+  }
+
+  private energiaPerFiglio(genitore: Animale): number {
+    return f(genitore.energiaMassima * this.quotaNascitaPerGenitore);
   }
 
   morto(animale: Animale): boolean {
@@ -247,6 +336,11 @@ export class Valutatore {
     if (cella === undefined) throw new Error(`Cella fuori dal mondo: ${x}, ${y}`);
     return cella;
   }
+}
+
+/** La parte del consumo di base dovuta a un tratto. */
+function quota(peso: number, valore: number, riferimento: number): number {
+  return f(f(peso) * f(valore / riferimento));
 }
 
 function limita(valore: number, massimo: number): number {

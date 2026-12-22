@@ -48,7 +48,9 @@ export interface ConMassa {
 /** I tratti ereditari: il figlio li riceve dai genitori con una mutazione (vedi evoluzione.ts). */
 export interface Tratti {
   durataVita: number;
+  /** Di corsa, in px/s, nel pieno delle forze. */
   velocita: number;
+  /** NOTE: è un raggio al quadrato (10000 = 100 px), perché si confronta con distanzaAlQuadrato. */
   distanzaVista: number;
   attacco: number;
   difesa: number;
@@ -69,6 +71,9 @@ export interface Animale extends ConMassa, Tratti {
   eta: number;
   energia: number;
   prossimaEtaRiproduzione: number;
+  /** Dove è diretto, come vettore di lunghezza 1: chi vaga prosegue da lì. */
+  direzioneX: number;
+  direzioneY: number;
 }
 
 export interface Vegetale extends ConMassa {
