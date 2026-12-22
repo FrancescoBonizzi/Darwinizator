@@ -52,7 +52,7 @@ export class Generatore {
     return vegetali;
   }
 
-  /** Il figlio nasce nella cella intera della madre, affamato, con i tratti ereditati. */
+  /** Il figlio nasce nella cella intera della madre, con due terzi della sua energia massima e i tratti ereditati. */
   creaFiglio(padre: Animale, madre: Animale): Animale {
     const figlio = this.creaAnimale(
       padre.dieta,
@@ -110,7 +110,7 @@ export class Generatore {
     return coordinate;
   }
 
-  /** Estrazione senza ripetizione, come List.RemoveAt: l'indice estratto dipende dall'ordine della lista. */
+  /** Estrazione senza ripetizione: la cella che esce a un certo indice dipende dall'ordine della lista. */
   private estraiCoordinata(coordinate: number[]): [number, number] {
     const indice = this.casualita.prossimoIntero(0, coordinate.length);
     const [cella] = coordinate.splice(indice, 1);

@@ -17,26 +17,30 @@ punto di partenza da misurare.
 
 | Tema | Decisione | Perché |
 | --- | --- | --- |
-| Base | Lo starter della skill `giochi-pixijs` (PixiJS 8, Vite, TypeScript, Navigo in modalità hash), copiato in `Web/` come negli altri giochi | Resize, letterbox, ciclo di vita della partita e pausa a scheda nascosta sono già risolti e provati. Il rendering della simulazione è minimo (quadrati e punti), quindi un Canvas 2D a mano basterebbe, ma tutto il resto andrebbe riscritto. |
+| Base | PixiJS 8, Vite, TypeScript, Navigo in modalità hash, dallo scheletro comune degli altri giochi. Tolto ciò che una simulazione non usa: audio, punteggi, game over, particelle, telecamera, overlay di orientamento | Il ciclo di vita della pagina era già risolto e provato. |
 | Nucleo della simulazione | Puro TypeScript in `Web/src/simulazione/`, senza import da Pixi né dal DOM | Lo stesso codice gira nel browser e in Node, per le simulazioni senza grafica della fase 2. |
 | Casualità | Un generatore pseudo-casuale con seme (mulberry32), iniettato nel nucleo in tre flussi derivati dal seme (generatore, evoluzione, valutatore); nessuna chiamata a `Math.random` nella simulazione | Una simulazione interessante si ripete e due varianti si confrontano sullo stesso seme. |
-| Tempo | Un passo fisso di simulazione (166 667 tick da 100 ns, cioè 1/60 s) separato dal disegno, contato in tick interi; si accelera facendo più passi per frame (×1, ×4, ×16), mai allungando il passo | Il ticker del browser ha un `deltaMS` variabile, mentre età ed energia avanzano di una quantità fissa per passo. Fare più passi lascia identico l'esito a ogni velocità. |
+| Tempo | Un passo fisso di simulazione (166 667 tick da 100 ns, cioè 1/60 s) separato dal disegno, contato in tick interi; si accelera facendo più passi per frame (×1, ×4, ×16), mai allungando il passo. I passi di un frame hanno un budget di 10 ms: oltre, il tempo arretrato si scarta e il pannello mostra la velocità effettiva | Il ticker del browser ha un `deltaMS` variabile, mentre età ed energia avanzano di una quantità fissa per passo. Fare più passi lascia identico l'esito a ogni velocità. |
 | Grafici e statistiche | Pannello HTML accanto al canvas, grafici con uPlot (vedi Prodotto) | Come per i menu degli altri giochi, testi e grafici costano meno fuori da Pixi. |
 | Parametri | Tutti i valori della simulazione in un solo modulo di configurazione (`configurazione.ts`) | Con la fase 2 diventano le manopole dell'esperimento. |
 | Aritmetica | I valori della simulazione sono a 32 bit: ogni operazione passa da `Math.fround` | È il comportamento di partenza della fase 2: passare a 64 bit cambia l'esito di ogni seme, ed è un cambio da misurare come gli altri. |
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
-| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere a fine fase 1 se vale la pena. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
+| Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | In un'esplosione la popolazione può quasi raddoppiare a ogni passo: senza un tetto la pagina si blocca. |
+| Campioni dei grafici | Uno al secondo simulato fino a 1200; poi se ne tiene uno su due e l'intervallo raddoppia | A disegno spento passano centinaia di secondi simulati al secondo: senza un limite memoria e costo dei grafici crescono sempre. |
+| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere ora che la fase 1 è finita. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
 ### Prodotto
 
 - **Comandi**: pausa, nomi sugli animali, rendering spento, velocità ×1/×4/×16 (più passi per frame; col
   rendering spento, quanti ne stanno in un budget di tempo per frame, così pausa e comandi continuano a
   rispondere), «Nuova simulazione» con il seme in un campo, e riavvio con i parametri iniziali modificati.
+  Il modulo dei parametri lascia fuori le misure del mondo e degli esseri, la durata del passo e i valori interni.
+  Una simulazione nuova azzera selezione, grafici e pausa; velocità, nomi e disegno restano.
 - **Selezione di un animale**: cliccandolo, una scheda accanto al mondo con nome, dieta, sesso, generazione,
   età, energia, i nove tratti e i genitori, cliccabili se sono vivi.
-- **Grafici**: la popolazione nel tempo: vivi per specie al secondo e, per ogni tratto, media e banda di ±
-  deviazione standard dei vivi, per specie. Libreria: uPlot (circa 50 kB, fatta per serie temporali e con
-  le bande).
+- **Grafici**: la popolazione nel tempo: vivi per specie al secondo (più radi oltre i 20 minuti simulati) e, per
+  ogni tratto, media e banda di ± deviazione standard dei vivi, per specie. Libreria: uPlot (circa 50 kB, fatta
+  per serie temporali e con le bande).
 
 ## Fasi
 
@@ -47,16 +51,17 @@ punto di partenza da misurare.
 - [x] Runner senza grafica in Node (`npm run simulazioni`): N simulazioni con semi diversi, e in uscita la
   distribuzione dei tratti per generazione (JSON). È lo strumento di misura della fase 2.
 - [x] Solo TypeScript nel repository.
-- [ ] Attivare il code scanning con CodeQL (default setup) e controllare che la prima analisi riesca: è già
-  attivo sugli altri repository pubblici.
-- [ ] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
+- [x] Code scanning con CodeQL (default setup): prima analisi riuscita, nessuna segnalazione.
+- [x] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
   mondo 500×500. Gli animali sbiadiscono man mano che perdono energia (trasparenza proporzionale a energia /
-  energia massima), i vegetali compaiono in dissolvenza nei primi 0,5 di età (`etaComparsaVegetale`).
-- [ ] Comandi: pausa, nomi sugli animali, rendering spento.
-- [ ] Comandi nuovi: velocità ×1/×4/×16, «Nuova simulazione» col seme, riavvio con i parametri modificati.
-- [ ] Selezione di un animale: la scheda con stato, tratti e genitori (vedi Prodotto).
-- [ ] Pannello statistiche: nati, vivi, affamati, morti, generazione più lunga, e i grafici dei tratti.
-- [ ] GIF del README rifatta dalla versione web.
+  energia massima, mai sotto 0,1: resterebbero invisibili), i vegetali compaiono in dissolvenza nei primi 0,5
+  di età (`etaComparsaVegetale`).
+- [x] Comandi: pausa, nomi sugli animali, rendering spento.
+- [x] Comandi nuovi: velocità ×1/×4/×16, «Nuova simulazione» col seme, riavvio con i parametri modificati.
+- [x] Selezione di un animale: la scheda con stato, tratti e genitori (vedi Prodotto).
+- [x] Pannello statistiche: nati, vivi, affamati, morti, generazione più lunga (la massima fra i vivi), e i grafici
+  dei tratti.
+- [x] GIF del README rifatta dalla versione web.
 
 ### 2. Revisione della simulazione
 
@@ -65,8 +70,9 @@ corregge con una misura prima e una dopo, prese col runner della fase 1.
 
 **Perché l'esperimento oggi non risponde**
 
-- [ ] **Le simulazioni finiscono prima che la selezione possa agire**: su 10 semi da 10 minuti, 8 si
-  estinguono fra 97 e 296 s, e i carnivori muoiono sempre (`npm run simulazioni`, semi 1-10).
+- [ ] **Le simulazioni finiscono prima che la selezione possa agire**: su 100 semi da 10 minuti
+  (`npm run simulazioni`, semi 1-100) 59 si estinguono (mediana 153 s), 39 esplodono (mediana 322 s) e 2 arrivano
+  in fondo. I carnivori sono vivi alla fine solo in 5, tutte esplosioni.
 - [ ] **I tratti non hanno limiti**: la mutazione può portare un tratto sotto zero. Nei semi 4 e 7
   l'intervallo di riproduzione degli erbivori scende sotto zero (−0,20 al passo 27 136 nel seme 4), da lì
   una coppia si riproduce a ogni passo e la popolazione esplode (da 302 a 521 426 erbivori in 84 passi,

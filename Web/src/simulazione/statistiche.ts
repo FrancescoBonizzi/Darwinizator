@@ -18,10 +18,12 @@ export interface Distribuzione {
   deviazioneStandard: number;
 }
 
+export type DistribuzioneTratti = Record<keyof Tratti, Distribuzione>;
+
 export interface StatisticheGenerazione {
   generazione: number;
   vivi: number;
-  tratti: Record<keyof Tratti, Distribuzione>;
+  tratti: DistribuzioneTratti;
 }
 
 export interface StatisticheSpecie {
@@ -68,11 +70,16 @@ function statisticheSpecie(s: Simulazione, dieta: Dieta): StatisticheSpecie {
       .map(([generazione, gruppo]) => ({
         generazione,
         vivi: gruppo.length,
-        tratti: Object.fromEntries(
-          NOMI_TRATTI.map((nome) => [nome, distribuzione(gruppo.map((a) => a[nome]))]),
-        ) as Record<keyof Tratti, Distribuzione>,
+        tratti: distribuzioneTratti(gruppo),
       })),
   };
+}
+
+/** WARNING: su un gruppo vuoto media e deviazione sono NaN: la specie estinta la gestisce chi chiama. */
+export function distribuzioneTratti(animali: readonly Animale[]): DistribuzioneTratti {
+  return Object.fromEntries(
+    NOMI_TRATTI.map((nome) => [nome, distribuzione(animali.map((a) => a[nome]))]),
+  ) as DistribuzioneTratti;
 }
 
 /** Deviazione standard della popolazione (divisore n), non del campione. */

@@ -1,31 +1,24 @@
 import Navigo from "navigo";
-import { destroyGame, initGame } from "./gamebootstrap.ts";
-import { renderGameOverPage } from "./gameover.ts";
-import { renderMenuPage } from "./menu.ts";
+import { mostraMenu } from "./menu.ts";
+import { apriSimulazione, chiudiSimulazione } from "./simulazione.ts";
 
-// NOTE: modalità hash (#/game). Il gioco è un sito statico in una sottocartella del sito che lo ospita:
-// con l'hash nessuna rotta arriva al server, quindi non servono regole di rewrite.
+// NOTE: modalità hash (#/simulazione). È un sito statico in una sottocartella del sito che lo ospita: con l'hash
+// nessuna rotta arriva al server, quindi non servono regole di rewrite.
 const router = new Navigo("/", { hash: true });
 
-export function initializeRouter() {
-  const appElement = document.getElementById("app");
-  if (!appElement) {
-    console.error("Elemento #app non trovato");
-    return;
-  }
+export function avviaRouter(): void {
+  const contenitore = document.getElementById("app");
+  if (contenitore === null) throw new Error("Elemento #app non trovato");
 
   router
-    .on("/", () => renderMenuPage(appElement))
-    .on("/game", () => initGame(appElement), {
-      // Unico punto di uscita dalla partita, qualunque sia la strada: game over, tasto indietro, link.
-      leave: (done) => {
-        destroyGame();
-        done();
+    .on("/", () => mostraMenu(contenitore))
+    .on("/simulazione", () => void apriSimulazione(contenitore), {
+      // Unico punto di uscita dalla simulazione, qualunque sia la strada: tasto indietro, link, indirizzo.
+      leave: (fatto) => {
+        chiudiSimulazione();
+        fatto();
       },
     })
-    .on("/gameover", () => renderGameOverPage(appElement))
-    .notFound(() => renderMenuPage(appElement))
+    .notFound(() => mostraMenu(contenitore))
     .resolve();
 }
-
-export default router;
