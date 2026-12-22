@@ -25,7 +25,7 @@ punto di partenza da misurare.
 | Parametri | Tutti i valori della simulazione in un solo modulo di configurazione (`configurazione.ts`) | Sono le manopole dell'esperimento. |
 | Aritmetica | I valori della simulazione sono a 32 bit: ogni operazione passa da `Math.fround` | È il comportamento di partenza della fase 2: passare a 64 bit cambia l'esito di ogni seme, ed è un cambio da misurare come gli altri. |
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
-| Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | In un'esplosione, ancora possibile con parametri estremi, la popolazione si moltiplica in pochi passi: senza un tetto la pagina si blocca. |
+| Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | Il tetto difende la pagina, che con troppi animali si blocca. Oggi l'energia viene solo dai vegetali e nelle prove ai valori estremi i vivi sono arrivati a 2136. |
 | Campioni dei grafici | Uno al secondo simulato fino a 1200; poi se ne tiene uno su due e l'intervallo raddoppia | A disegno spento passano centinaia di secondi simulati al secondo: senza un limite memoria e costo dei grafici crescono sempre. |
 | Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere ora che la fase 1 è finita. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
@@ -70,59 +70,67 @@ resti semplice, e gli effetti devono uscirne da soli. Una regola che impone l'ef
 
 Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dopo, prese col runner della fase 1.
 
-**Il modello di oggi**, uguale per le due specie:
+**Il modello di oggi**, con le stesse leggi per le due specie:
 
-- **Vivere costa**: 1 di energia al secondo per un animale di riferimento, per il 40% fisso e per il resto in proporzione
-  a riserva (energia massima), attacco e difesa.
-- **Due andature**: di corsa per inseguire la preda e per fuggire, al 40% della velocità per tutto il resto. Chi ha la
-  via di fuga occupata resta di corsa anche se va verso il partner o il gruppo. Camminare costa 1 al secondo in
-  proporzione alla velocità, correre 8 col quadrato della velocità.
-- **La nascita la pagano i genitori**, metà ciascuno. L'intervallo di riproduzione riparte dall'età a cui è nato il
-  figlio: chi resta a lungo senza partner non recupera le nascite perse.
+- **Vivere costa** 0,9 di energia al secondo a un animale di riferimento: per il 30% fisso, il resto in proporzione a
+  riserva (energia massima), attacco, difesa, raggio della vista e durata della vita.
+- **Tre andature**: di corsa per inseguire e per fuggire, a metà velocità per tutto il resto, fermo chi riposa. Camminare
+  costa 1 al secondo in proporzione alla velocità, correre 3,2 col suo quadrato, stare fermi niente.
+- **Non si corre sempre uguale**: giovani e vecchi perdono fino al 30% della velocità di corsa, e chi ha poca energia
+  fino a un altro 30%. Lo sforzo pagato resta quello della velocità piena.
+- **La preda fugge quando il predatore è vicino**, entro il 30% della sua vista, anche se ha fame. Più lontano lo ignora.
+- **Mangia chi ha fame, e anche chi non ne ha** se un pasto intero non va sprecato. Una preda rende in proporzione alla
+  sua energia massima, non a quella che le resta: il corpo vale più della riserva. Chi muore attaccando non mangia.
+- **La nascita la pagano i genitori**, ciascuno metà del 45% della propria energia massima, e si riproduce solo chi dopo
+  non avrebbe fame. L'intervallo di riproduzione riparte dall'età a cui è nato il figlio.
+- **Attaccare e difendersi costano** in proporzione al tratto.
+- **Ci si muove in ogni direzione.** Chi non ha altro da fare va verso il gruppo, e si riposa se i compagni gli chiudono la
+  strada; se è già a contatto o non vede nessuno, vaga: dritto, con una direzione nuova ogni tanto.
 - **Ogni tratto viene da uno dei due genitori**, a caso, con una mutazione di ±2% del suo valore.
-- **La resa di un pasto è del cibo**, non un tratto. Ogni preda si mangia una volta sola: prima la mangiava di nuovo ogni
-  carnivoro a contatto nello stesso passo, ed era il 40% dei pasti.
+- **I vegetali ricrescono di continuo**, 42 al secondo fino a 650.
+- **I fondatori hanno corpi diversi**: 25 carnivori più veloci (175 contro 100) e più forti (attacco 7 contro 5), che
+  vedono più lontano (120 px contro 100) e si riproducono meno spesso (7,2 contro 3,2); 65 erbivori.
 - Nemico e vegetale scelti sono i più vicini. Un morto non si insegue, non si mangia e non fa da partner.
 
-Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100), prima (`a8bf9e4`) e dopo:
+Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100):
 
 | | Estinte | Esplose | Fino in fondo | Di cui con entrambe le specie |
 | --- | --- | --- | --- | --- |
-| Prima | 59 (mediana 153 s) | 39 (mediana 322 s) | 2 | 0 |
-| Dopo | 0 | 0 | 100 | 39 |
+| Prima della fase 2 (`a8bf9e4`) | 59 | 39 | 2 | 0 |
+| Energia, passo e corsa (`0c2212b`) | 0 | 0 | 100 | 39 |
+| Caccia e riproduzione | 0 | 0 | 100 | 92 |
 
-Nelle altre 61 restano solo gli erbivori: quando una specie sparisce, sono i carnivori.
+Nelle altre 8 spariscono i carnivori. Nei 92 semi vivono in media 40 carnivori e 230 erbivori. Metà delle prede uccise è
+nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In 457 932 nascite nessun genitore è rimasto con la fame
+e nessuna energia è nata dal nulla.
 
-Ai valori iniziali le specie prendono strade diverse senza una regola che lo imponga (semi 201-280): gli erbivori
-diventano più veloci (+9%), i carnivori un po' più lenti (−4%), più forti (attacco +9%) e con più riserva (+7%).
+**Cosa viene selezionato** (medie dei 92 semi a 10 minuti): gli erbivori diventano più veloci del 19% in 54 generazioni;
+nei carnivori, in 30 generazioni, nessun tratto si sposta più del 3%.
 
-**Cosa hanno detto le prove** (22 dicembre 2026). Vengono dal prototipo, prima di togliere pasti ripetuti e nascite
-arretrate: valgono come direzione, i numeri del modello di oggi sono quelli della tabella.
+**Quanto è solido** (22 dicembre 2026, semi mai usati per cercare i parametri):
 
-- L'esplosione veniva dall'energia creata alle nascite: facendola pagare spariva da sola, un limite ai tratti non bastava.
-- Passo e corsa danno la specializzazione, non più convivenza: rispetto agli stessi parametri senza andature la
-  differenza sta nel rumore.
-- Il tratto da un genitore vuole una mutazione piccola: con ±5% le specie convivevano in 2 semi su 20, con ±2% in 8.
-- I parametri di partenza (40 fondatori per specie, 450 vegetali, pasto di un carnivoro 47, attacco 6, intervallo di
-  riproduzione 3,4, soglia della fame 40) vengono da una ricerca a caso: quanto reggano a piccoli spostamenti non è
-  misurato.
-- Un pasto di un carnivoro da 70 invece di 47, misurato sul modello di oggi, non aiuta la convivenza (39 semi su 100 in
-  entrambi i casi) e porta le estinzioni di tutti da 0 a 27.
-- Non misurato: un mondo più grande.
+- Con tutti i parametri spostati a caso fino al 10% le specie convivono in 23 semi su 40: i valori iniziali vengono da una
+  ricerca, e il modello ne dipende.
+- Togliendo un pezzo alla volta (12 semi ciascuno), la convivenza crolla senza il gruppo (1), se si fugge appena si vede
+  il predatore (0), con lo stesso corpo per le due specie (0) e se si mangia solo per fame (0). Regge senza il calo della
+  corsa per età (11), senza quello a digiuno (9) e senza il controllo dell'energia prima della nascita (10).
+- Il calo per età si vede in chi viene ucciso: senza, le prede nel secondo terzo di vita sono il 32% e le vecchie il 21%.
 
-**Caccia e riproduzione**, da fare insieme:
+**Provato e scartato**: il riparo dell'erba, la crescita dei giovani, i costi quadratici del corpo, la preda bloccata durante
+l'attacco (18 semi su 20 senza, 19 con). Un prototipo precedente arrivava a 68 semi su 100, ma solo perché i carnivori
+restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 31.
 
-- [ ] **L'erbivoro affamato non fugge** e i carnivori vivono di quello, perciò a loro correre serve a poco. Se fugge
-  anche lui, i carnivori spariscono in circa 105 s (mediana, semi 201-240); nel prototipo non bastava farli partire più
-  veloci (fino a 150) né bloccare la preda durante l'attacco. Lì nei primi 100 s nascevano più carnivori (775) dei pasti
-  che facevano (333, ripetuti compresi): si riproducono consumando la riserva iniziale, poi muoiono di fame.
-- [ ] **Un genitore che non può pagare la nascita muore**, e ciò che manca nasce dal nulla: succede nel 32% delle nascite
-  e vale il 9% dell'energia dei nati (semi 201-240). Con parametri estremi (mutazione al 50%) la popolazione esplode
-  ancora. Far riprodurre solo chi può pagare, senza ritarare il resto, porta le simulazioni con entrambe
-  le specie da 23 a 4 su 40.
-- [ ] **Vista, durata della vita, intervallo di riproduzione e soglia della fame non costano**, e il costo di un attacco
-  non dipende dalla forza.
-- [ ] **Chi muore attaccando ma uccide la preda la mangia e sopravvive** (25 volte su 233 764 attacchi).
+**Caccia e riproduzione**
+
+- [x] L'erbivoro affamato non fuggiva.
+- [x] Un genitore che non poteva pagare la nascita moriva, e ciò che mancava nasceva dal nulla.
+- [x] Vista e durata della vita non costavano, e il costo di un attacco non dipendeva dalla forza.
+- [x] Chi moriva attaccando ma uccideva la preda la mangiava e sopravviveva.
+- [ ] **Oltre i 10 minuti i carnivori spariscono**: in 16 semi su 16 entro 26 minuti (mediana 16). Le prede diventano
+  sempre più veloci (+43%) e i carnivori non tengono il passo; con la mutazione a zero le specie convivono per 30 minuti in
+  5 semi su 5. Far costare a riposo un corpo veloce (tre pesi diversi, 9 semi ciascuno) non cambia niente. Ipotesi non
+  provata: gli erbivori hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
+- [ ] **Intervallo di riproduzione e soglia della fame non costano**: in 10 minuti si spostano meno del 3%.
 
 **Corretti**
 
@@ -139,13 +147,13 @@ arretrate: valgono come direzione, i numeri del modello di oggi sono quelli dell
   La scheda dell'animale selezionato mostra i genitori, ma bastano i loro nomi più un rimando all'animale
   finché è vivo.
 - [ ] **Fra gli alleati vede il primo, non il più vicino**: partner e compagno di gruppo sono il primo della lista
-  entro il raggio.
+  entro il raggio, cioè il più anziano. Il modello ci conta: in un prototipo precedente col compagno più vicino la
+  convivenza era 0 semi su 20.
 - [ ] **La vista è un raggio al quadrato**: `distanzaVista = 10000` è un raggio di 100 px, perché si
   confronta con `distanzaAlQuadrato`. Qui si decide l'unità del tratto.
 - [ ] **Le collisioni sfuggono**: la griglia ha celle da 1 px e il controllo guarda solo la cella di
   destinazione, mentre gli animali misurano 6×6.
-- [ ] **Movimento solo in diagonale**: avvicinarsi, fuggire e il movimento casuale si muovono di ±1 su
-  entrambi gli assi.
+- [x] Ci si muoveva solo in diagonale.
 - [ ] **Unità miste**: l'età avanza di una quantità fissa per passo (`invecchia`) e il costo dell'attacco si paga a ogni
   passo a contatto, mentre consumi e velocità sono per secondo. Tutto in secondi, così i parametri hanno
   un'unità leggibile (la durata della vita di 30 vale oggi 3000 passi, cioè 50 s).

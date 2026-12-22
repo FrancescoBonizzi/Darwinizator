@@ -3,8 +3,8 @@ import type { Simulazione } from "./simulazione.ts";
 export type Esito = "estinzione" | "esplosione";
 
 /**
- * Tetto predefinito di animali vivi. Ai valori iniziali non si raggiunge, ma con parametri estremi (mutazione al 50%)
- * sì: chi muore di parto non paga tutta la nascita, e l'energia che manca nasce dal nulla.
+ * Tetto predefinito di animali vivi. L'energia viene solo dai vegetali, che sono limitati: nelle prove ai valori
+ * estremi i vivi sono arrivati a 2136. Il tetto difende la pagina da una combinazione non provata.
  */
 export const TETTO_VIVI = 5000;
 

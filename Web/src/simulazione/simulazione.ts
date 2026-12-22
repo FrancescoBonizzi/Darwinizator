@@ -1,6 +1,6 @@
 import { creaFlussi } from "./casualita.ts";
 import { secondiDaTick, type Configurazione } from "./configurazione.ts";
-import { haFame, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
+import { f, haFame, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
 import { Evoluzione } from "./evoluzione.ts";
 import { Generatore } from "./generatore.ts";
 import { Valutatore, type Andatura } from "./valutatore.ts";
@@ -24,7 +24,8 @@ export class Simulazione {
   private readonly generatore: Generatore;
   private readonly valutatore: Valutatore;
   private readonly durataPassoS: number;
-  private tickDallUltimaGenerazioneVegetali = 0;
+  /** Vegetali maturati e non ancora comparsi: a ogni passo ne matura una frazione. */
+  private vegetaliMaturati = 0;
   private tickDallUltimoAggiornamentoDati = 0;
   private readonly osservatoriAggiornamentoDati: (() => void)[] = [];
 
@@ -59,7 +60,6 @@ export class Simulazione {
     const v = this.valutatore;
     const durata = this.durataPassoS;
     ++this.numeroPasso;
-    this.tickDallUltimaGenerazioneVegetali += this.config.durataPassoTick;
     this.tickDallUltimoAggiornamentoDati += this.config.durataPassoTick;
 
     // NOTE: i nati di una specie entrano nella sua lista prima che tocchi alla specie successiva, quindi gli
@@ -71,61 +71,9 @@ export class Simulazione {
         // Può essere morto per l'attacco di un altro animale in questo stesso passo.
         if (v.morto(animale)) continue;
 
-        let mosso = false;
-        let andatura: Andatura = "camminando";
-
-        if (haFame(animale)) {
-          if (animale.dieta === "erbivoro") {
-            const vegetale = v.vegetalePiuVicino(animale);
-            if (vegetale !== null) {
-              mosso = v.avvicina(animale, vegetale, andatura, durata);
-              if (v.abbastanzaVicino(animale, vegetale)) v.mangiaVegetale(animale, vegetale);
-            }
-          } else {
-            const preda = v.nemicoPiuVicino(animale);
-            if (preda !== null) {
-              andatura = "correndo";
-              mosso = v.avvicina(animale, preda, andatura, durata);
-              if (v.abbastanzaVicino(animale, preda)) {
-                v.attacca(animale, preda);
-                if (v.morto(preda)) v.mangiaAnimale(animale, preda);
-                // Morto nell'attacco: salta movimento casuale, consumo ed età.
-                if (v.morto(animale)) continue;
-              }
-            }
-          }
-        } else {
-          if (animale.dieta === "erbivoro") {
-            const predatore = v.nemicoPiuVicino(animale);
-            if (predatore !== null) {
-              // Se la via di fuga è occupata resta di corsa, anche verso il partner o il gruppo.
-              andatura = "correndo";
-              mosso = v.fuggi(animale, predatore, durata);
-            }
-          }
-
-          if (!mosso && v.prontoARiprodursi(animale)) {
-            const partner = v.primoAlleatoInVista(animale, true);
-            if (partner !== null) {
-              mosso = v.avvicina(animale, partner, andatura, durata);
-              if (v.abbastanzaVicino(animale, partner)) {
-                const padre = animale.sesso === "maschio" ? animale : partner;
-                const madre = animale.sesso === "femmina" ? animale : partner;
-                nati.push(v.accoppia(padre, madre));
-                this.contatori[dieta].nati++;
-              }
-            }
-          }
-
-          if (!mosso) {
-            // Ogni animale tende a stare in gruppo con la sua specie.
-            const alleato = v.primoAlleatoInVista(animale, false);
-            if (alleato !== null) mosso = v.avvicina(animale, alleato, andatura, durata);
-          }
-        }
-
-        // Il movimento casuale avviene sempre, anche dopo essersi già mossi, e sempre camminando. Non si paga a parte.
-        v.muoviACaso(animale, durata);
+        const andatura = this.agisci(animale, nati);
+        // Morto nell'attacco: non consuma e non invecchia più.
+        if (v.morto(animale)) continue;
         v.consuma(animale, andatura, durata);
         v.invecchia(animale);
       }
@@ -148,15 +96,89 @@ export class Simulazione {
       if (vegetale.mangiato) this.vegetali.splice(i, 1);
     }
 
-    if (this.tickDallUltimaGenerazioneVegetali > this.config.intervalloGenerazioneVegetaliTick) {
-      const nuovi = this.generatore.creaVegetali(this.config.numeroVegetali - this.vegetali.length);
-      for (const vegetale of nuovi) this.vegetali.push(vegetale);
-      this.tickDallUltimaGenerazioneVegetali = 0;
-    }
+    this.ricresciVegetali();
 
     if (this.tickDallUltimoAggiornamentoDati > this.config.intervalloAggiornamentoDatiTick) {
       for (const osservatore of this.osservatoriAggiornamentoDati) osservatore();
       this.tickDallUltimoAggiornamentoDati = 0;
     }
+  }
+
+  /** Ciò che un animale fa in un passo, dalla cosa più urgente alla meno. Restituisce l'andatura, che decide il consumo. */
+  private agisci(animale: Animale, nati: Animale[]): Andatura {
+    const v = this.valutatore;
+    const durata = this.durataPassoS;
+    // Resta di corsa chi fugge e trova la via occupata, qualunque cosa faccia dopo.
+    let andatura: Andatura = "camminando";
+
+    if (animale.dieta === "erbivoro") {
+      const predatore = v.predatoreDaFuggire(animale);
+      if (predatore !== null) {
+        andatura = "correndo";
+        if (v.fuggi(animale, predatore, durata)) return andatura;
+      }
+    }
+
+    const affamato = haFame(animale);
+    if (affamato) {
+      const mangiando = this.cercaCibo(animale, andatura);
+      if (mangiando !== null) return mangiando;
+    }
+    if (v.prontoARiprodursi(animale)) {
+      const partner = v.primoAlleatoInVista(animale, true);
+      if (partner !== null) {
+        v.avvicina(animale, partner, andatura, durata);
+        if (v.abbastanzaVicino(animale, partner)) {
+          const [padre, madre] = animale.sesso === "maschio" ? [animale, partner] : [partner, animale];
+          nati.push(v.accoppia(padre, madre));
+          this.contatori[animale.dieta].nati++;
+        }
+        return andatura;
+      }
+    }
+    if (!affamato && v.haPostoPerUnPasto(animale)) {
+      const mangiando = this.cercaCibo(animale, andatura);
+      if (mangiando !== null) return mangiando;
+    }
+
+    // Ogni animale tende a stare in gruppo con la sua specie, e si riposa quando i compagni gli chiudono la strada.
+    const alleato = v.primoAlleatoInVista(animale, false);
+    if (alleato !== null && !v.abbastanzaVicino(animale, alleato)) {
+      const avanzato = v.avvicina(animale, alleato, andatura, durata);
+      return avanzato || andatura === "correndo" ? andatura : "fermo";
+    }
+    v.vaga(animale, durata);
+    return andatura;
+  }
+
+  /** Verso il cibo più vicino, che mangia se lo raggiunge. Restituisce l'andatura, o null se non ne vede. */
+  private cercaCibo(animale: Animale, andatura: Andatura): Andatura | null {
+    const v = this.valutatore;
+    if (animale.dieta === "erbivoro") {
+      const vegetale = v.vegetalePiuVicino(animale);
+      if (vegetale === null) return null;
+      v.avvicina(animale, vegetale, andatura, this.durataPassoS);
+      if (v.abbastanzaVicino(animale, vegetale)) v.mangiaVegetale(animale, vegetale);
+      return andatura;
+    }
+    const preda = v.nemicoPiuVicino(animale);
+    if (preda === null) return null;
+    v.avvicina(animale, preda, "correndo", this.durataPassoS);
+    if (v.abbastanzaVicino(animale, preda)) {
+      v.attacca(animale, preda);
+      if (v.morto(preda) && !v.morto(animale)) v.mangiaAnimale(animale, preda);
+    }
+    return "correndo";
+  }
+
+  private ricresciVegetali(): void {
+    const mancanti = this.config.numeroVegetali - this.vegetali.length;
+    const maturati = f(this.vegetaliMaturati + f(f(this.config.ricrescitaVegetali) * f(this.durataPassoS)));
+    // Quelli oltre il massimo si perdono: restando da parte ricomparirebbero tutti insieme al primo spazio libero.
+    this.vegetaliMaturati = Math.min(mancanti, maturati);
+    const nuovi = Math.floor(this.vegetaliMaturati);
+    if (nuovi === 0) return;
+    this.vegetaliMaturati = f(this.vegetaliMaturati - nuovi);
+    for (const vegetale of this.generatore.creaVegetali(nuovi)) this.vegetali.push(vegetale);
   }
 }

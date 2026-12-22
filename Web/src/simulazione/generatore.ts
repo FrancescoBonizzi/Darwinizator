@@ -27,7 +27,7 @@ export class Generatore {
     const popolazione = new Map<Dieta, Animale[]>();
     for (const dieta of DIETE) {
       const animali: Animale[] = [];
-      for (let i = 0; i < this.config.popolazionePerSpecie; ++i) {
+      for (let i = 0; i < this.config.fondatori[dieta].quanti; ++i) {
         const [x, y] = this.estraiCoordinata(coordinate);
         animali.push(this.creaAnimale(dieta, COLORI[dieta].maschio, COLORI[dieta].femmina, x, y));
       }
@@ -36,12 +36,12 @@ export class Generatore {
     return popolazione;
   }
 
-  /** Le posizioni sono diverse solo dentro il lotto: un vegetale nuovo può cadere su uno esistente. */
+  /** Posizioni intere a caso: un vegetale nuovo può cadere su uno esistente. */
   creaVegetali(quanti: number): Vegetale[] {
-    const coordinate = this.tutteLeCoordinate();
     const vegetali: Vegetale[] = [];
     for (let i = 0; i < quanti; ++i) {
-      const [x, y] = this.estraiCoordinata(coordinate);
+      const x = this.casualita.prossimoIntero(0, this.config.larghezzaMondo);
+      const y = this.casualita.prossimoIntero(0, this.config.altezzaMondo);
       vegetali.push({
         massa: new Massa(x, y, this.config.latoVegetale, this.config.latoVegetale),
         eta: 0,
@@ -52,8 +52,8 @@ export class Generatore {
     return vegetali;
   }
 
-  /** Il figlio nasce nella cella intera della madre, con due terzi della sua energia massima e i tratti ereditati. */
-  creaFiglio(padre: Animale, madre: Animale): Animale {
+  /** Il figlio nasce nella cella intera della madre. L'energia oltre la sua massima si perde. */
+  creaFiglio(padre: Animale, madre: Animale, energia: number): Animale {
     const figlio = this.creaAnimale(
       padre.dieta,
       padre.colore,
@@ -63,17 +63,17 @@ export class Generatore {
     );
     figlio.padre = padre;
     figlio.madre = madre;
-    figlio.intervalloRiproduzione = madre.intervalloRiproduzione;
     figlio.generazione = Math.max(padre.generazione, madre.generazione) + 1;
     this.evoluzione.ereditaTratti(padre, madre, figlio);
-    figlio.energia = f(figlio.energiaMassima - f(figlio.energiaMassima / 3));
+    figlio.energia = Math.min(figlio.energiaMassima, energia);
     return figlio;
   }
 
   private creaAnimale(dieta: Dieta, coloreMaschio: string, coloreFemmina: string, x: number, y: number): Animale {
     const sesso = this.casualita.prossimoDouble() >= 0.5 ? "maschio" : "femmina";
     ++this.numeroProgressivoAnimale;
-    const c = this.config;
+    const { latoAnimale } = this.config;
+    const tratti = this.config.fondatori[dieta];
     return {
       nome: `A${this.numeroProgressivoAnimale}`,
       dieta,
@@ -83,17 +83,19 @@ export class Generatore {
       madre: null,
       generazione: 1,
       eta: 0,
-      energia: f(c.energiaMassima),
-      prossimaEtaRiproduzione: f(c.intervalloRiproduzione),
-      massa: new Massa(x, y, c.latoAnimale, c.latoAnimale),
-      durataVita: f(c.durataVita),
-      velocita: f(c.velocita),
-      distanzaVista: f(c.distanzaVista),
-      attacco: f(c.attacco),
-      difesa: f(c.difesa),
-      intervalloRiproduzione: f(c.intervalloRiproduzione),
-      energiaMassima: f(c.energiaMassima),
-      sogliaFame: f(c.sogliaFame),
+      energia: f(tratti.energiaMassima),
+      prossimaEtaRiproduzione: f(tratti.intervalloRiproduzione),
+      direzioneX: 1,
+      direzioneY: 0,
+      massa: new Massa(x, y, latoAnimale, latoAnimale),
+      durataVita: f(tratti.durataVita),
+      velocita: f(tratti.velocita),
+      distanzaVista: f(tratti.distanzaVista),
+      attacco: f(tratti.attacco),
+      difesa: f(tratti.difesa),
+      intervalloRiproduzione: f(tratti.intervalloRiproduzione),
+      energiaMassima: f(tratti.energiaMassima),
+      sogliaFame: f(tratti.sogliaFame),
     };
   }
 
