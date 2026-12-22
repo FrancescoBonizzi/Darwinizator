@@ -102,9 +102,9 @@ Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100):
 | Energia, passo e corsa (`0c2212b`) | 0 | 0 | 100 | 39 |
 | Caccia e riproduzione | 0 | 0 | 100 | 92 |
 
-Nelle altre 8 spariscono i carnivori. Nei 92 semi vivono in media 40 carnivori e 230 erbivori. Metà delle prede uccise è
-nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In oltre 450 mila nascite nessun genitore è rimasto con la fame
-e nessuna energia è nata dal nulla.
+Nelle altre 8 spariscono i carnivori. Nei 92 semi vivono in media 40 carnivori e 230 erbivori. Metà delle prede uccise
+è nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In oltre 450 mila nascite nessun genitore è
+rimasto con la fame e nessuna energia è nata dal nulla.
 
 **Cosa viene selezionato** (medie dei 92 semi a 10 minuti): gli erbivori diventano più veloci del 19% in 54 generazioni;
 nei carnivori, in 30 generazioni, nessun tratto si sposta più del 3%.
@@ -118,9 +118,9 @@ nei carnivori, in 30 generazioni, nessun tratto si sposta più del 3%.
   corsa per età (11), senza quello a digiuno (9) e senza il controllo dell'energia prima della nascita (10).
 - Il calo per età si vede in chi viene ucciso: senza, le prede nel secondo terzo di vita sono il 32% e le vecchie il 21%.
 
-**Provato e scartato**: il riparo dell'erba, la crescita dei giovani, i costi quadratici del corpo, la preda bloccata durante
-l'attacco (18 semi su 20 senza, 19 con). Un prototipo precedente arrivava a 68 semi su 100, ma solo perché i carnivori
-restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 31.
+**Provato e scartato**: il riparo dell'erba, la crescita dei giovani, i costi quadratici del corpo, la preda bloccata
+durante l'attacco (18 semi su 20 senza, 19 con). Un prototipo precedente arrivava a 68 semi su 100, ma solo perché i
+carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 31.
 
 **Caccia e riproduzione**
 
@@ -129,9 +129,9 @@ restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 31.
 - [x] Vista e durata della vita non costavano, e il costo di un attacco non dipendeva dalla forza.
 - [x] Chi moriva attaccando ma uccideva la preda la mangiava e sopravviveva.
 - [ ] **Oltre i 10 minuti i carnivori spariscono**: in 16 semi su 16 entro 26 minuti (mediana 16). Le prede diventano
-  sempre più veloci (+43%) e i carnivori non tengono il passo; con la mutazione a zero le specie convivono per 30 minuti in
-  5 semi su 5. Far costare a riposo un corpo veloce (tre pesi diversi, 9 semi ciascuno) non cambia niente. Ipotesi non
-  provata: gli erbivori hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
+  sempre più veloci (+43%) e i carnivori non tengono il passo; con la mutazione a zero le specie convivono per 30
+  minuti in 5 semi su 5. Far costare a riposo un corpo veloce (tre pesi diversi, 9 semi ciascuno) non cambia niente.
+  Ipotesi non provata: gli erbivori hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
 - [ ] **Intervallo di riproduzione e soglia della fame non costano**: in 10 minuti si spostano meno del 3%.
 
 **Corretti**
