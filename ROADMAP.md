@@ -65,6 +65,9 @@ punto di partenza da misurare.
 
 ### 2. Revisione della simulazione
 
+**Criterio**: si modellano le caratteristiche (cosa consuma energia, cosa la dà) nel modo più vicino alla realtà che
+resti semplice, e gli effetti devono uscirne da soli. Una regola che impone l'effetto voluto non entra.
+
 Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dopo, prese col runner della fase 1.
 
 **Analisi del 21 dicembre 2026**, su prototipi delle correzioni non ancora nel codice, simulazioni da 10 minuti:
