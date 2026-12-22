@@ -73,7 +73,7 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   popolazionePerSpecie: 40,
   numeroVegetali: 450,
 
-  energiaPerPastoAnimale: 70,
+  energiaPerPastoAnimale: 47,
   energiaPerPastoVegetale: 15,
   consumoBase: 1,
   consumoCamminando: 1,

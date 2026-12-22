@@ -89,10 +89,12 @@ Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100), prima (`a8b
 | | Estinte | Esplose | Fino in fondo | Di cui con entrambe le specie |
 | --- | --- | --- | --- | --- |
 | Prima | 59 (mediana 153 s) | 39 (mediana 322 s) | 2 | 0 |
-| Dopo | 27 (mediana 491 s) | 0 | 73 | 39 |
+| Dopo | 0 | 0 | 100 | 39 |
+
+Nelle altre 61 restano solo gli erbivori: quando una specie sparisce, sono i carnivori.
 
 Ai valori iniziali le specie prendono strade diverse senza una regola che lo imponga (semi 201-280): gli erbivori
-diventano più veloci (+7%), i carnivori un po' più lenti (−3%), più forti (attacco +8%) e con più riserva (+7%).
+diventano più veloci (+9%), i carnivori un po' più lenti (−4%), più forti (attacco +9%) e con più riserva (+7%).
 
 **Cosa hanno detto le prove** (22 dicembre 2026). Vengono dal prototipo, prima di togliere pasti ripetuti e nascite
 arretrate: valgono come direzione, i numeri del modello di oggi sono quelli della tabella.
@@ -101,21 +103,23 @@ arretrate: valgono come direzione, i numeri del modello di oggi sono quelli dell
 - Passo e corsa danno la specializzazione, non più convivenza: rispetto agli stessi parametri senza andature la
   differenza sta nel rumore.
 - Il tratto da un genitore vuole una mutazione piccola: con ±5% le specie convivevano in 2 semi su 20, con ±2% in 8.
-- I parametri di partenza (40 fondatori per specie, 450 vegetali, pasto di un carnivoro 70, attacco 6, intervallo di
+- I parametri di partenza (40 fondatori per specie, 450 vegetali, pasto di un carnivoro 47, attacco 6, intervallo di
   riproduzione 3,4, soglia della fame 40) vengono da una ricerca a caso: quanto reggano a piccoli spostamenti non è
   misurato.
+- Un pasto di un carnivoro da 70 invece di 47, misurato sul modello di oggi, non aiuta la convivenza (39 semi su 100 in
+  entrambi i casi) e porta le estinzioni di tutti da 0 a 27.
 - Non misurato: un mondo più grande.
 
 **Caccia e riproduzione**, da fare insieme:
 
 - [ ] **L'erbivoro affamato non fugge** e i carnivori vivono di quello, perciò a loro correre serve a poco. Se fugge
-  anche lui, i carnivori spariscono in circa 110 s (mediana, semi 201-240); nel prototipo non bastava farli partire più
+  anche lui, i carnivori spariscono in circa 105 s (mediana, semi 201-240); nel prototipo non bastava farli partire più
   veloci (fino a 150) né bloccare la preda durante l'attacco. Lì nei primi 100 s nascevano più carnivori (775) dei pasti
   che facevano (333, ripetuti compresi): si riproducono consumando la riserva iniziale, poi muoiono di fame.
-- [ ] **Un genitore che non può pagare la nascita muore**, e ciò che manca nasce dal nulla: succede nel 27% delle nascite
-  e vale l'8% dell'energia dei nati (semi 201-240). Con parametri estremi (mutazione al 50%) la popolazione esplode
-  ancora. Far riprodurre solo chi può pagare, senza ritarare il resto, riduce le estinzioni da 7 a 4 su 40 ma porta le
-  simulazioni con entrambe le specie da 19 a 11.
+- [ ] **Un genitore che non può pagare la nascita muore**, e ciò che manca nasce dal nulla: succede nel 32% delle nascite
+  e vale il 9% dell'energia dei nati (semi 201-240). Con parametri estremi (mutazione al 50%) la popolazione esplode
+  ancora. Far riprodurre solo chi può pagare, senza ritarare il resto, porta le simulazioni con entrambe
+  le specie da 23 a 4 su 40.
 - [ ] **Vista, durata della vita, intervallo di riproduzione e soglia della fame non costano**, e il costo di un attacco
   non dipende dalla forza.
 - [ ] **Chi muore attaccando ma uccide la preda la mangia e sopravvive** (25 volte su 233 764 attacchi).
