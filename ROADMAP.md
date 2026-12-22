@@ -27,7 +27,7 @@ punto di partenza da misurare.
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
 | Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | In un'esplosione, ancora possibile con parametri estremi (consumi a zero e vegetali al massimo), la popolazione si moltiplica in pochi passi: senza un tetto la pagina si blocca. |
 | Campioni dei grafici | Uno al secondo simulato fino a 1200; poi se ne tiene uno su due e l'intervallo raddoppia | A disegno spento passano centinaia di secondi simulati al secondo: senza un limite memoria e costo dei grafici crescono sempre. |
-| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere. La pagina ora si spiega da sola (legenda e «Cosa guardare»); resta da provarla su un telefono vero. Va presentata fra i progetti e non come un gioco: non si gioca, si guarda. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
+| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere. La pagina ora si spiega da sola (legenda e «Cosa guardare»); resta da provarla su un telefono vero. Va presentata fra i progetti e non come un gioco: non si gioca, si guarda; i metadati la dichiarano ancora `VideoGame`. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
 ### Prodotto
 
@@ -113,8 +113,8 @@ fame e nessuna energia è nata dal nulla.
 gruppi molto diversi, 25 su 27 (501-527) e 15 su 24 (700-723): con una trentina di semi il caso pesa ancora molto.
 
 **Cosa viene selezionato**: a 10 minuti (medie dei 97 semi) gli erbivori vedono più lontano del 5% e il resto si sposta al
-massimo del 3%. A 30 minuti (25 semi) gli erbivori vedono più lontano del 27%, corrono più veloci del 18% e vivono più a
-lungo del 12%; i carnivori vivono più a lungo del 13%, attaccano il 9% più forte e si riproducono più spesso: il loro
+massimo del 3%. A 30 minuti (25 semi, 501-527) gli erbivori vedono più lontano del 29%, corrono più veloci del 19% e vivono
+più a lungo del 12%; i carnivori vivono più a lungo del 13%, attaccano il 9% più forte e si riproducono più spesso: il loro
 intervallo scende del 9%.
 
 **Quanto è solido** (22 dicembre 2026, 10 minuti, semi mai usati per cercare i parametri):
