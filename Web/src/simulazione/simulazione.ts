@@ -42,7 +42,7 @@ export class Simulazione {
       erbivoro: { nati: this.specie("erbivoro").length, morti: 0 },
     };
     this.valutatore = new Valutatore(config, flussi.valutatore, this.generatore, this.popolazione, this.vegetali);
-    this.durataPassoS = secondiDaTick(config.durataPassoTick);
+    this.durataPassoS = f(secondiDaTick(config.durataPassoTick));
   }
 
   /** Chiamato a ogni intervallo di aggiornamento dei dati (1 s simulato). */
@@ -111,7 +111,8 @@ export class Simulazione {
 
     if (animale.dieta === "erbivoro") {
       const predatore = v.predatoreDaFuggire(animale);
-      if (predatore !== null && v.fuggi(animale, predatore, durata)) return "correndo";
+      // Chi è chiuso nel gruppo aspetta un varco: andando per cibo si avvicinerebbe al predatore.
+      if (predatore !== null) return v.fuggi(animale, predatore, durata) ? "correndo" : "fermo";
     }
 
     const affamato = haFame(animale);
@@ -168,7 +169,7 @@ export class Simulazione {
 
   private ricresciVegetali(): void {
     const mancanti = this.config.numeroVegetali - this.vegetali.length;
-    const maturati = f(this.vegetaliMaturati + f(f(this.config.ricrescitaVegetali) * f(this.durataPassoS)));
+    const maturati = f(this.vegetaliMaturati + f(f(this.config.ricrescitaVegetali) * this.durataPassoS));
     // Quelli oltre il massimo si perdono: restando da parte ricomparirebbero tutti insieme al primo spazio libero.
     this.vegetaliMaturati = Math.min(mancanti, maturati);
     const nuovi = Math.floor(this.vegetaliMaturati);

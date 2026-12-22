@@ -156,8 +156,8 @@ export class Valutatore {
   }
 
   /**
-   * Volge l'animale verso il bersaglio e restituisce quanto avanza: si ferma sul vegetale e accanto a un altro animale,
-   * dove i corpi si toccano ma non si sovrappongono.
+   * Volge l'animale verso il bersaglio e restituisce quanto avanza: si ferma sul vegetale, e accanto a un altro animale
+   * dove lo tocca restando fuori dalla sovrapposizione che `sposta` rifiuta.
    */
   private passoVerso(chi: Animale, verso: Animale | Vegetale, andatura: Andatura, durataPassoS: number): number {
     const distanza = this.volgi(chi, f(verso.massa.posX - chi.massa.posX), f(verso.massa.posY - chi.massa.posY));
@@ -174,10 +174,11 @@ export class Valutatore {
     const x = chi.direzioneX;
     const y = chi.direzioneY;
     const passo = this.spostamento(chi, "correndo", durataPassoS);
+    const inUnSecondo = this.spostamento(chi, "correndo", 1);
     const vie = DEVIAZIONI.map((deviazione) => {
       this.devia(chi, x, y, deviazione);
-      const arrivoX = this.dentroX(chi, f(chi.direzioneX * chi.velocita));
-      const arrivoY = this.dentroY(chi, f(chi.direzioneY * chi.velocita));
+      const arrivoX = this.dentroX(chi, f(chi.direzioneX * inUnSecondo));
+      const arrivoY = this.dentroY(chi, f(chi.direzioneY * inUnSecondo));
       const dx = f(arrivoX - da.massa.posX);
       const dy = f(arrivoY - da.massa.posY);
       return { deviazione, lontananza: f(f(dx * dx) + f(dy * dy)) };
@@ -257,10 +258,11 @@ export class Valutatore {
     return f(f(1 - f(this.caloCorsaDigiuno * digiuno)) * f(1 - f(this.caloCorsaEta * f(eta * eta))));
   }
 
-  /** Dentro il mondo; fermo, e restituisce false, se la destinazione si sovrappone a un altro animale. */
+  /** Dentro il mondo. Restituisce false se resta fermo, per un altro animale o per il bordo. */
   private sposta(chi: Animale, dx: number, dy: number): boolean {
     const nuovaX = this.dentroX(chi, dx);
     const nuovaY = this.dentroY(chi, dy);
+    if (nuovaX === chi.massa.posX && nuovaY === chi.massa.posY) return false;
     if (this.finirebbeSuUnAltro(chi, nuovaX, nuovaY)) return false;
 
     this.togliDallaGriglia(chi);
@@ -288,9 +290,10 @@ export class Valutatore {
         if (c < 0 || r < 0 || r >= this.righeGriglia) continue;
         for (const altro of this.griglia[c * this.righeGriglia + r] ?? []) {
           if (altro === animale || !destinazione.interseca(altro.massa, this.tolleranza)) continue;
-          if (this.distanzaAlQuadrato({ massa: destinazione }, altro) <= this.distanzaAlQuadrato(animale, altro)) {
-            return true;
-          }
+          const siAllontana =
+            animale.massa.interseca(altro.massa, this.tolleranza) &&
+            this.distanzaAlQuadrato({ massa: destinazione }, altro) > this.distanzaAlQuadrato(animale, altro);
+          if (!siAllontana) return true;
         }
       }
     }
