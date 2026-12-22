@@ -129,8 +129,8 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
       sogliaFame: 50,
     },
   },
-  numeroVegetali: 850,
-  ricrescitaVegetali: 55,
+  numeroVegetali: 650,
+  ricrescitaVegetali: 42,
 
   energiaPerPastoAnimale: 62,
   energiaPerPastoVegetale: 19,
