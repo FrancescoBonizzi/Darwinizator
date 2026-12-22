@@ -3,7 +3,7 @@ import { secondiDaTick, type Configurazione } from "./configurazione.ts";
 import { haFame, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
 import { Evoluzione } from "./evoluzione.ts";
 import { Generatore } from "./generatore.ts";
-import { Valutatore } from "./valutatore.ts";
+import { Valutatore, type Andatura } from "./valutatore.ts";
 
 export interface Contatori {
   nati: number;
@@ -72,36 +72,42 @@ export class Simulazione {
         if (v.morto(animale)) continue;
 
         let mosso = false;
+        let andatura: Andatura = "camminando";
 
         if (haFame(animale)) {
           if (animale.dieta === "erbivoro") {
-            const vegetale = v.primoVegetaleInVista(animale);
+            const vegetale = v.vegetalePiuVicino(animale);
             if (vegetale !== null) {
-              mosso = v.avvicina(animale, vegetale, durata);
+              mosso = v.avvicina(animale, vegetale, andatura, durata);
               if (v.abbastanzaVicino(animale, vegetale)) v.mangiaVegetale(animale, vegetale);
             }
           } else {
-            const preda = v.primoNemicoInVista(animale);
+            const preda = v.nemicoPiuVicino(animale);
             if (preda !== null) {
-              mosso = v.avvicina(animale, preda, durata);
+              andatura = "correndo";
+              mosso = v.avvicina(animale, preda, andatura, durata);
               if (v.abbastanzaVicino(animale, preda)) {
                 v.attacca(animale, preda);
                 if (v.morto(preda)) v.mangiaAnimale(animale, preda);
-                // Morto nell'attacco: salta movimento casuale, costo del movimento ed età.
+                // Morto nell'attacco: salta movimento casuale, consumo ed età.
                 if (v.morto(animale)) continue;
               }
             }
           }
         } else {
           if (animale.dieta === "erbivoro") {
-            const predatore = v.primoNemicoInVista(animale);
-            if (predatore !== null) mosso = v.fuggi(animale, predatore, durata);
+            const predatore = v.nemicoPiuVicino(animale);
+            if (predatore !== null) {
+              // Se la via di fuga è occupata resta di corsa, anche verso il partner o il gruppo.
+              andatura = "correndo";
+              mosso = v.fuggi(animale, predatore, durata);
+            }
           }
 
           if (!mosso && v.prontoARiprodursi(animale)) {
             const partner = v.primoAlleatoInVista(animale, true);
             if (partner !== null) {
-              mosso = v.avvicina(animale, partner, durata);
+              mosso = v.avvicina(animale, partner, andatura, durata);
               if (v.abbastanzaVicino(animale, partner)) {
                 const padre = animale.sesso === "maschio" ? animale : partner;
                 const madre = animale.sesso === "femmina" ? animale : partner;
@@ -114,13 +120,13 @@ export class Simulazione {
           if (!mosso) {
             // Ogni animale tende a stare in gruppo con la sua specie.
             const alleato = v.primoAlleatoInVista(animale, false);
-            if (alleato !== null) mosso = v.avvicina(animale, alleato, durata);
+            if (alleato !== null) mosso = v.avvicina(animale, alleato, andatura, durata);
           }
         }
 
-        // Il movimento casuale avviene sempre, anche dopo essersi già mossi.
+        // Il movimento casuale avviene sempre, anche dopo essersi già mossi, e sempre camminando. Non si paga a parte.
         v.muoviACaso(animale, durata);
-        v.pagaMovimento(animale);
+        v.consuma(animale, andatura, durata);
         v.invecchia(animale);
       }
 

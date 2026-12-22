@@ -17,6 +17,11 @@ interface Parametro {
   readonly daMostra?: (valore: number) => number;
 }
 
+const PERCENTUALE = {
+  inMostra: (frazione: number): number => frazione * 100,
+  daMostra: (percento: number): number => percento / 100,
+};
+
 // NOTE: i valori si mostrano come stanno nella configurazione, senza convertire l'età in secondi: il passo non è un
 // numero tondo di secondi, e rileggere un valore arrotondato cambierebbe l'esito del seme senza che nessuno abbia
 // toccato il campo.
@@ -42,11 +47,21 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
     ],
   },
   {
-    titolo: "Energia",
+    titolo: "Energia e movimento",
     parametri: [
       { chiave: "energiaPerPastoAnimale", etichetta: "Pasto di un carnivoro", minimo: 0, massimo: 1000 },
       { chiave: "energiaPerPastoVegetale", etichetta: "Pasto di un erbivoro", minimo: 0, massimo: 1000 },
-      { chiave: "costoEnergeticoMovimento", etichetta: "Costo del movimento", unita: "a passo", minimo: 0, massimo: 10 },
+      { chiave: "consumoBase", etichetta: "Consumo di base", unita: "al s", minimo: 0, massimo: 100 },
+      { chiave: "consumoCamminando", etichetta: "Consumo camminando", unita: "al s", minimo: 0, massimo: 100 },
+      { chiave: "consumoCorrendo", etichetta: "Consumo correndo", unita: "al s", minimo: 0, massimo: 100 },
+      {
+        chiave: "quotaVelocitaCamminando",
+        etichetta: "Velocità camminando",
+        unita: "% della corsa",
+        minimo: 0,
+        massimo: 100,
+        ...PERCENTUALE,
+      },
       { chiave: "costoEnergeticoAttacco", etichetta: "Costo dell'attacco", minimo: 0, massimo: 100 },
     ],
   },
@@ -66,7 +81,8 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
   {
     titolo: "Evoluzione",
     parametri: [
-      { chiave: "ampiezzaMutazione", etichetta: "Ampiezza della mutazione", unita: "±", minimo: 0, massimo: 100 },
+      // Oltre il 100% un tratto potrebbe scendere sotto zero.
+      { chiave: "ampiezzaMutazione", etichetta: "Mutazione", unita: "± %", minimo: 0, massimo: 50, ...PERCENTUALE },
       { chiave: "invecchiamentoPerPasso", etichetta: "Invecchiamento", unita: "a passo", minimo: 0.001, massimo: 1 },
       {
         chiave: "dadoCombattimentoMaxEscluso",

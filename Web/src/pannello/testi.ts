@@ -16,7 +16,6 @@ export const DESCRIZIONE_TRATTI: Record<keyof Tratti, DescrizioneTratto> = {
   intervalloRiproduzione: { etichetta: "Intervallo di riproduzione", unita: "" },
   energiaMassima: { etichetta: "Energia massima", unita: "" },
   sogliaFame: { etichetta: "Soglia della fame", unita: "" },
-  energiaPerPasto: { etichetta: "Energia per pasto", unita: "" },
 };
 
 export const NOME_SPECIE: Record<Dieta, { singolare: string; plurale: string }> = {

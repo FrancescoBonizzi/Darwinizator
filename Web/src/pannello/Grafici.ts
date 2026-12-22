@@ -44,7 +44,7 @@ export class Grafici {
     this.grafici = definizioni.map((definizione) => new Grafico(contenitore, definizione));
   }
 
-  /** Ridisegna al massimo un grafico per frame, a turno: dieci insieme farebbero saltare il frame. */
+  /** Ridisegna al massimo un grafico per frame, a turno: tutti insieme farebbero saltare il frame. */
   aggiorna(serie: SerieStorica): void {
     for (let i = 0; i < this.grafici.length; ++i) {
       const grafico = this.grafici[(this.prossimo + i) % this.grafici.length]!;

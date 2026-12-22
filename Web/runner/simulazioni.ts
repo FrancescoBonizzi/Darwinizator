@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { CONFIGURAZIONE_INIZIALE, secondiDaTick } from "../src/simulazione/configurazione.ts";
 import { esitoDi, TETTO_VIVI, type Esito } from "../src/simulazione/esito.ts";
@@ -6,13 +6,11 @@ import { Simulazione } from "../src/simulazione/simulazione.ts";
 import { campiona, type Campione } from "../src/simulazione/statistiche.ts";
 
 const AIUTO = `Simulazioni senza grafica: per ogni seme, un campione per secondo simulato (vivi, affamati, nati, morti e
-media e deviazione standard dei tratti dei vivi, per specie e generazione).
+media e deviazione standard dei tratti dei vivi, per specie e generazione). L'uscita ha una riga JSON per seme.
 
-  npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto ${TETTO_VIVI}] [--uscita simulazioni.json]
+  npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto ${TETTO_VIVI}] [--uscita simulazioni.jsonl]
 
-La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
-limite inferiore ai tratti, l'intervallo di riproduzione può scendere sotto zero e la popolazione esplode
-(seme 4, verso i 450 s).`;
+La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto.`;
 
 const { values } = parseArgs({
   options: {
@@ -20,7 +18,7 @@ const { values } = parseArgs({
     "primo-seme": { type: "string", default: "1" },
     secondi: { type: "string", default: "600" },
     tetto: { type: "string", default: String(TETTO_VIVI) },
-    uscita: { type: "string", default: "simulazioni.json" },
+    uscita: { type: "string", default: "simulazioni.jsonl" },
     help: { type: "boolean", default: false },
   },
 });
@@ -37,7 +35,8 @@ const tetto = intero(values.tetto, "--tetto");
 const config = CONFIGURAZIONE_INIZIALE;
 const passi = Math.ceil(secondi / secondiDaTick(config.durataPassoTick));
 
-const simulazioni: { seme: number; esito: Esito | "completamento"; campioni: Campione[] }[] = [];
+// Una riga per seme, scritta subito: 100 simulazioni in un solo JSON superano la lunghezza massima di una stringa.
+writeFileSync(values.uscita, "");
 for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   const inizio = performance.now();
   const simulazione = new Simulazione(config, seme);
@@ -51,13 +50,13 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
     simulazione.passo();
     interruzione = esitoDi(simulazione, tetto);
   }
-  const esito = interruzione ?? "completamento";
+  const esito: Esito | "completamento" = interruzione ?? "completamento";
   // Estinzione ed esplosione cadono quasi sempre fra due campioni: senza quello finale il JSON non le mostra.
   const secondoFinale = secondiDaTick(simulazione.numeroPasso * config.durataPassoTick);
   if (interruzione !== null && campioni.at(-1)?.secondo !== secondoFinale) {
     campioni.push(campiona(simulazione, secondoFinale));
   }
-  simulazioni.push({ seme, esito, campioni });
+  appendFileSync(values.uscita, `${JSON.stringify({ seme, esito, secondi, config, campioni })}\n`);
   console.log(
     `seme ${seme}: ${esito} dopo ${simulazione.numeroPasso} passi in ${Math.round(performance.now() - inizio)} ms, ` +
       `vivi alla fine ${simulazione.specie("carnivoro").length} carnivori e ` +
@@ -65,7 +64,6 @@ for (let seme = primoSeme; seme < primoSeme + numeroSemi; ++seme) {
   );
 }
 
-writeFileSync(values.uscita, JSON.stringify({ config, secondi, simulazioni }));
 console.log(`Scritto ${values.uscita}`);
 
 function intero(testo: string, nome: string): number {
