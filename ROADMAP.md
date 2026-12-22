@@ -38,9 +38,9 @@ punto di partenza da misurare.
   Una simulazione nuova azzera selezione, grafici e pausa; velocità, nomi e disegno restano.
 - **Selezione di un animale**: cliccandolo, una scheda accanto al mondo con nome, dieta, sesso, generazione,
   età, energia, i nove tratti e i genitori, cliccabili se sono vivi.
-- **Grafici**: la popolazione nel tempo: vivi per specie al secondo e, per ogni tratto, media e banda di ±
-  deviazione standard dei vivi, per specie. Libreria: uPlot (circa 50 kB, fatta per serie temporali e con
-  le bande).
+- **Grafici**: la popolazione nel tempo: vivi per specie al secondo (più radi oltre i 20 minuti simulati) e, per
+  ogni tratto, media e banda di ± deviazione standard dei vivi, per specie. Libreria: uPlot (circa 50 kB, fatta
+  per serie temporali e con le bande).
 
 ## Fasi
 
