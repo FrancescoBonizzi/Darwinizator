@@ -124,7 +124,7 @@ export class Simulazione {
           }
         }
 
-        // Il movimento casuale avviene sempre, anche dopo essersi già mossi, e sempre camminando.
+        // Il movimento casuale avviene sempre, anche dopo essersi già mossi, e sempre camminando. Non si paga a parte.
         v.muoviACaso(animale, durata);
         v.consuma(animale, andatura, durata);
         v.invecchia(animale);

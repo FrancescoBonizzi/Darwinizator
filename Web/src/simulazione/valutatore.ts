@@ -157,8 +157,10 @@ export class Valutatore {
     const meta = f(figlio.energia / 2);
     padre.energia = f(padre.energia - meta);
     madre.energia = f(madre.energia - meta);
-    padre.prossimaEtaRiproduzione = f(padre.prossimaEtaRiproduzione + padre.intervalloRiproduzione);
-    madre.prossimaEtaRiproduzione = f(madre.prossimaEtaRiproduzione + madre.intervalloRiproduzione);
+    // Dall'età di adesso e non dalla scadenza passata: chi è rimasto a lungo senza partner farebbe in pochi passi tutti
+    // i figli arretrati, pagandoli con la vita.
+    padre.prossimaEtaRiproduzione = f(padre.eta + padre.intervalloRiproduzione);
+    madre.prossimaEtaRiproduzione = f(madre.eta + madre.intervalloRiproduzione);
     this.cella(figlio.massa.posX, figlio.massa.posY).push(figlio);
     return figlio;
   }

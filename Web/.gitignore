@@ -4,4 +4,4 @@ dist
 .DS_Store
 
 # Uscite di npm run simulazioni
-simulazioni*.json
+simulazioni*.jsonl

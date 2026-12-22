@@ -19,7 +19,7 @@ export interface Configurazione {
   // I tre consumi sono energia al secondo, uguali per le due specie; il costo dell'attacco è per attacco.
   /** Quanto costa vivere a un animale con il CORPO_DI_RIFERIMENTO, anche da fermo. */
   readonly consumoBase: number;
-  /** In più, camminando: cresce con la velocità. */
+  /** In più, camminando: cresce con la velocità di corsa. NOTE: non cambia con quotaVelocitaCamminando. */
   readonly consumoCamminando: number;
   /** In più, correndo: cresce col quadrato della velocità. */
   readonly consumoCorrendo: number;
