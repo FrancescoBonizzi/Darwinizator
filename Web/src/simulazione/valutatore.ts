@@ -1,10 +1,7 @@
 import type { Casualita } from "./casualita.ts";
 import { CORPO_DI_RIFERIMENTO, PESI_CONSUMO_BASE, type Configurazione } from "./configurazione.ts";
-import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
+import { f, type Andatura, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
 import type { Generatore } from "./generatore.ts";
-
-/** Si corre per inseguire la preda e per fuggire, si cammina per tutto il resto. */
-export type Andatura = "fermo" | "camminando" | "correndo";
 
 const MEZZO_ANGOLO_RETTO = f(Math.SQRT1_2);
 /**
@@ -340,6 +337,7 @@ export class Valutatore {
     const taglia = f(preda.energiaMassima / CORPO_DI_RIFERIMENTO.energiaMassima);
     this.nutri(animale, f(this.pasto(animale) * taglia));
     preda.energia = f(this.config.energiaAnimaleMangiato);
+    preda.mangiato = true;
   }
 
   /** Chi non ha fame mangia lo stesso, se un pasto non va sprecato. Per la carne conta la resa di riferimento. */
@@ -360,7 +358,7 @@ export class Valutatore {
    * all'andatura, anche a chi trova la destinazione occupata. Chi corre fa lo sforzo della sua velocità piena anche
    * quando età e digiuno lo rallentano.
    */
-  consuma(animale: Animale, andatura: Andatura, durataPassoS: number): void {
+  consuma(animale: Animale, durataPassoS: number): void {
     const pesi = PESI_CONSUMO_BASE;
     const riferimento = CORPO_DI_RIFERIMENTO;
     let corpo = f(pesi.fisso);
@@ -371,7 +369,7 @@ export class Valutatore {
     corpo = f(corpo + quota(pesi.durataVita, animale.durataVita, riferimento.durataVita));
     corpo = f(corpo + quota(pesi.fertilita, riferimento.intervalloRiproduzione, animale.intervalloRiproduzione));
     const vivere = f(this.consumoBase * corpo);
-    const muoversi = this.consumoDelMovimento(f(animale.velocita / riferimento.velocita), andatura);
+    const muoversi = this.consumoDelMovimento(f(animale.velocita / riferimento.velocita), animale.andatura);
     animale.energia = f(animale.energia - f(f(vivere + muoversi) * durataPassoS));
   }
 

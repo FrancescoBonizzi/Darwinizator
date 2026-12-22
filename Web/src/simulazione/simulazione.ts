@@ -1,9 +1,9 @@
 import { creaFlussi } from "./casualita.ts";
 import { secondiDaTick, type Configurazione } from "./configurazione.ts";
-import { f, haFame, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
+import { f, haFame, type Andatura, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
 import { Evoluzione } from "./evoluzione.ts";
 import { Generatore } from "./generatore.ts";
-import { Valutatore, type Andatura } from "./valutatore.ts";
+import { Valutatore } from "./valutatore.ts";
 
 export interface Contatori {
   nati: number;
@@ -71,10 +71,10 @@ export class Simulazione {
         // Può essere morto per l'attacco di un altro animale in questo stesso passo.
         if (v.morto(animale)) continue;
 
-        const andatura = this.agisci(animale, nati);
+        animale.andatura = this.agisci(animale, nati);
         // Morto nell'attacco: non consuma e non invecchia più.
         if (v.morto(animale)) continue;
-        v.consuma(animale, andatura, durata);
+        v.consuma(animale, durata);
         v.invecchia(animale, durata);
       }
 

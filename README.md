@@ -6,6 +6,9 @@ Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (
 2D. Il figlio eredita ogni tratto (velocità, vista, attacco, difesa, energia…) da uno dei genitori, con una mutazione.
 L'obiettivo è vedere quali tratti si affermano col passare delle generazioni.
 
+Nel mondo i carnivori sono punte e gli erbivori gocce, girati dove vanno, con le femmine più chiare. Chi ha fame
+ingrigisce, chi corre lascia una scia, e un lampo giallo segna le prede mangiate.
+
 ## Come funziona
 
 Le regole sono le stesse per tutti e descrivono come funziona un corpo, senza imporre il risultato:

@@ -3,12 +3,6 @@ import type { Configurazione } from "./configurazione.ts";
 import { DIETE, f, Massa, type Animale, type Dieta, type Vegetale } from "./dominio.ts";
 import type { Evoluzione } from "./evoluzione.ts";
 
-const COLORI: Record<Dieta, { maschio: string; femmina: string }> = {
-  carnivoro: { maschio: "ff0000", femmina: "ff0066" },
-  erbivoro: { maschio: "006eff", femmina: "00fff2" },
-};
-const COLORE_VEGETALE = "228b22";
-
 export class Generatore {
   private readonly config: Configurazione;
   private readonly casualita: Casualita;
@@ -29,7 +23,7 @@ export class Generatore {
       const animali: Animale[] = [];
       for (let i = 0; i < this.config.fondatori[dieta].quanti; ++i) {
         const [x, y] = this.estraiCoordinata(coordinate);
-        animali.push(this.creaAnimale(dieta, COLORI[dieta].maschio, COLORI[dieta].femmina, x, y));
+        animali.push(this.creaAnimale(dieta, x, y));
       }
       popolazione.set(dieta, animali);
     }
@@ -46,7 +40,6 @@ export class Generatore {
         massa: new Massa(x, y, this.config.latoVegetale, this.config.latoVegetale),
         eta: 0,
         mangiato: false,
-        colore: COLORE_VEGETALE,
       });
     }
     return vegetali;
@@ -54,13 +47,7 @@ export class Generatore {
 
   /** Il figlio nasce nella cella intera della madre. L'energia oltre la sua massima si perde. */
   creaFiglio(padre: Animale, madre: Animale, energia: number): Animale {
-    const figlio = this.creaAnimale(
-      padre.dieta,
-      padre.colore,
-      madre.colore,
-      Math.trunc(madre.massa.posX),
-      Math.trunc(madre.massa.posY),
-    );
+    const figlio = this.creaAnimale(padre.dieta, Math.trunc(madre.massa.posX), Math.trunc(madre.massa.posY));
     figlio.nomePadre = padre.nome;
     figlio.nomeMadre = madre.nome;
     figlio.generazione = Math.max(padre.generazione, madre.generazione) + 1;
@@ -69,7 +56,7 @@ export class Generatore {
     return figlio;
   }
 
-  private creaAnimale(dieta: Dieta, coloreMaschio: string, coloreFemmina: string, x: number, y: number): Animale {
+  private creaAnimale(dieta: Dieta, x: number, y: number): Animale {
     const sesso = this.casualita.prossimoDouble() >= 0.5 ? "maschio" : "femmina";
     ++this.numeroProgressivoAnimale;
     const { latoAnimale } = this.config;
@@ -78,7 +65,6 @@ export class Generatore {
       nome: `A${this.numeroProgressivoAnimale}`,
       dieta,
       sesso,
-      colore: sesso === "maschio" ? coloreMaschio : coloreFemmina,
       nomePadre: null,
       nomeMadre: null,
       generazione: 1,
@@ -87,6 +73,8 @@ export class Generatore {
       prossimaEtaRiproduzione: f(tratti.intervalloRiproduzione),
       direzioneX: 1,
       direzioneY: 0,
+      andatura: "fermo",
+      mangiato: false,
       massa: new Massa(x, y, latoAnimale, latoAnimale),
       durataVita: f(tratti.durataVita),
       velocita: f(tratti.velocita),

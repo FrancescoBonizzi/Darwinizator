@@ -53,9 +53,8 @@ punto di partenza da misurare.
 - [x] Solo TypeScript nel repository.
 - [x] Code scanning con CodeQL (default setup): prima analisi riuscita, nessuna segnalazione.
 - [x] Rendering Pixi: carnivori in rosso, erbivori in blu (maschi e femmine in due tonalità), vegetali verdi;
-  mondo 500×500. Gli animali sbiadiscono man mano che perdono energia (trasparenza proporzionale a energia /
-  energia massima, mai sotto 0,1: resterebbero invisibili), i vegetali compaiono in dissolvenza nei primi 0,5
-  di età (`etaComparsaVegetale`).
+  mondo 500×500. I vegetali compaiono in dissolvenza nei primi 0,8 s di età (`etaComparsaVegetale`). Forme, fame e
+  scie sono della fase 3.
 - [x] Comandi: pausa, nomi sugli animali, rendering spento.
 - [x] Comandi nuovi: velocità ×1/×4/×16, «Nuova simulazione» col seme, riavvio con i parametri modificati.
 - [x] Selezione di un animale: la scheda con stato, tratti e genitori (vedi Prodotto).
@@ -175,5 +174,7 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
 
 ### 3. Grafica
 
-- [ ] Valutare se sostituire quadrati e puntini colorati con una grafica più leggibile: si deve capire a
-  colpo d'occhio chi è carnivoro o erbivoro, maschio o femmina, affamato, e cosa sta facendo.
+- [x] Forme al posto dei quadrati, per capire a colpo d'occhio chi è un animale e cosa sta facendo: i carnivori sono punte
+  e gli erbivori gocce, girati dove vanno; le femmine hanno la tinta chiara della specie; chi ha fame ingrigisce, e non
+  diventa più trasparente; chi corre lascia una scia; un lampo segna le prede mangiate. Le nascite non hanno un segno: sono
+  sette od otto al secondo. Provati e scartati: cerchi col muso, solo contorno per chi ha fame.
