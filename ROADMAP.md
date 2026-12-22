@@ -97,8 +97,26 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
   ricerca; quanto reggano a piccoli spostamenti non è misurato. Costo del movimento provato: quello di oggi per
   0,4 + 0,3·(velocità/100)² + 0,1·(vista/10000) + 0,1·(attacco/5) + 0,1·(difesa/5).
 
-Da decidere prima di scrivere il codice: se i genitori pagano la nascita, l'ampiezza della mutazione, la formula dei
-costi, i parametri di partenza e se ereditare la media o il tratto di un genitore.
+**Passo e corsa, 22 dicembre 2026**, sempre su prototipo: consumo di base più alto con attacco e difesa, corsa solo per
+inseguire e fuggire (costo col quadrato della velocità), passo al 40% della velocità per il resto. Stesse regole per
+le due specie, nascita pagata, il più vicino, parametri nuovi. Semi 201-240, mai usati prima:
+
+| Variante | Fino in fondo | Di cui con entrambe le specie |
+| --- | --- | --- |
+| Combinazione del 21 dicembre | 35 su 40 | 14 |
+| Passo e corsa, media dei genitori, mutazione ±5% | 22 su 40 | 12 |
+| Passo e corsa, tratto da un genitore, mutazione ±2% | 30 su 40 | 14 |
+| Come sopra, resa del pasto non ereditaria e riserva di energia che costa | 26 su 40 | 18 |
+| Come sopra, e fugge anche l'erbivoro affamato | 38 su 40 | 0 |
+
+- **La convivenza non migliora in modo dimostrabile**: fra 12 e 18 su 40 le differenze stanno quasi tutte nel rumore.
+- **Le specie prendono strade diverse**, senza una regola che lo imponga: nella quarta variante gli erbivori diventano
+  più veloci (+9%), i carnivori più lenti (−7%), più forti (attacco +8%) e con più riserva (+11%).
+- **Il tratto da un genitore vuole una mutazione piccola**: con ±5% le specie convivono in 2 semi su 20, con ±2% in 8.
+- **I carnivori vivono di erbivori affamati, che oggi non fuggono**: se fuggono, i carnivori spariscono in circa 110 s.
+  Non basta farli partire più veloci (fino a 150) né bloccare la preda durante l'attacco. Nei primi 100 s nascono più
+  carnivori (775) di quante prede mangino (333): si riproducono consumando la riserva iniziale, poi muoiono di fame.
+- Non misurato: un mondo più grande (700 px), troppo lento per finire tutti i semi.
 
 **Perché l'esperimento oggi non risponde**
 
