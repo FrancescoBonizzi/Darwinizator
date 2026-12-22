@@ -6,8 +6,8 @@ delle generazioni.
 
 ## Stato del repository
 
-Cosa si fa, in che ordine e le decisioni già prese: `ROADMAP.md`. Una decisione nuova lo aggiorna nello
-stesso cambio.
+Prima di cambiare le regole della simulazione leggi `git show 6ea23b3:ROADMAP.md`: la roadmap non c'è più, ma lì
+restano il modello spiegato, le misure e ciò che è già stato provato e scartato.
 
 Tutto il codice sta in `Web/`. Il nucleo della simulazione è in `Web/src/simulazione/`, TypeScript senza Pixi
 né DOM, perché gira anche in Node (26 o successivo, che esegue i `.ts` senza build). Comandi, da `Web/`:
@@ -31,6 +31,6 @@ seguono il dominio: dieta, tratti, generazione, energia, durata della vita. Un'e
 - Un branch per lavoro, PR verso `main`, merge squash. Conventional Commits in italiano con il
   participio passato (`feat(simulazione): aggiunta la mutazione proporzionale al tratto`).
 - Il ramo principale ha un ruleset che vieta cancellazione e force push.
-- Le issue sono spente: il lavoro da fare sta in `ROADMAP.md`.
+- Le issue sono spente.
 - Le Actions accettano solo action pinnate per SHA completo (policy del repository): un workflow con
   `uses: x@v4` fallisce. Le vulnerabilità si segnalano in privato (Security → Report a vulnerability).
