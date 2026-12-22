@@ -261,6 +261,29 @@ dd,
   margin-bottom: 10px;
 }
 
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda-figure {
+  display: flex;
+}
+
+.legenda canvas {
+  width: 36px;
+  height: 36px;
+}
+
 /* Avvio. */
 .riga-seme {
   display: flex;

@@ -27,7 +27,7 @@ punto di partenza da misurare.
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
 | Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | In un'esplosione, ancora possibile con parametri estremi (consumi a zero e vegetali al massimo), la popolazione si moltiplica in pochi passi: senza un tetto la pagina si blocca. |
 | Campioni dei grafici | Uno al secondo simulato fino a 1200; poi se ne tiene uno su due e l'intervallo raddoppia | A disegno spento passano centinaia di secondi simulati al secondo: senza un limite memoria e costo dei grafici crescono sempre. |
-| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere ora che la fase 1 è finita. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
+| Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere. La pagina ora si spiega da sola (legenda e «Cosa guardare»); resta da provarla su un telefono vero. Va presentata fra i progetti e non come un gioco: non si gioca, si guarda. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
 ### Prodotto
 
@@ -109,7 +109,8 @@ Nelle altre 3 spariscono i carnivori. Nei 97 semi vivono in media 40 carnivori e
 è nel primo terzo di vita, il 23% nel secondo e il 29% nell'ultimo. In 447 mila nascite nessun genitore è rimasto con la
 fame e nessuna energia è nata dal nulla.
 
-**Più a lungo** (semi da 501, con entrambe le specie fino in fondo): 25 semi su 27 a 30 minuti, 1 su 9 a un'ora.
+**Più a lungo** (con entrambe le specie fino in fondo): 40 semi su 51 a 30 minuti, 1 su 9 a un'ora. I 51 semi sono due
+gruppi molto diversi, 25 su 27 (501-527) e 15 su 24 (700-723): con una trentina di semi il caso pesa ancora molto.
 
 **Cosa viene selezionato**: a 10 minuti (medie dei 97 semi) gli erbivori vedono più lontano del 5% e il resto si sposta al
 massimo del 3%. A 30 minuti (25 semi) gli erbivori vedono più lontano del 27%, corrono più veloci del 18% e vivono più a
@@ -139,8 +140,8 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
   veloci (+51%). Non era una rincorsa coi predatori: senza carnivori acceleravano altrettanto (151-176 px/s in 10 minuti
   con la mutazione al 4%, contro 160-166 con loro, 4 semi). Si camminava a metà della velocità di corsa, quindi chi aveva
   più scatto arrivava prima all'erba. Col passo uguale per tutti, senza carnivori la velocità resta ferma.
-- [ ] **Entro un'ora una specie quasi sempre si estingue**: in 8 semi su 9, 7 volte i carnivori. A 30 minuti succede in 2
-  semi su 27. La causa non è ancora misurata.
+- [ ] **Entro un'ora una specie quasi sempre si estingue**: in 8 semi su 9, 7 volte i carnivori. A 30 minuti succede in 11
+  semi su 51. La causa non è ancora misurata.
 - [x] L'intervallo di riproduzione non costava. Partendo da 0,3, con la mutazione al 4%, ora in 10 minuti risale del 6%
   (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1-2% in 10 minuti, il 6-9% in 30.
 - [x] **La soglia della fame resta senza un costo suo**, per scelta: è un comportamento, non una parte del corpo da
@@ -178,3 +179,5 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
   e gli erbivori gocce, girati dove vanno; le femmine hanno la tinta chiara della specie; chi ha fame ingrigisce, e non
   diventa più trasparente; chi corre lascia una scia; un lampo segna le prede mangiate. Le nascite non hanno un segno: sono
   sette od otto al secondo. Provati e scartati: cerchi col muso, solo contorno per chi ha fame.
+- [x] Riquadro «Cosa guardare» accanto al mondo: cosa succede ai tratti, e la legenda con le stesse figure del mondo. A 20
+  minuti gli erbivori vedono più lontano di almeno l'8% in 24 semi su 24 (700-723).

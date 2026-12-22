@@ -19,7 +19,7 @@ Le regole sono le stesse per tutti e descrivono come funziona un corpo, senza im
 - **Si sta in gruppo** dietro al più anziano in vista, e ci si riproduce col partner più vicino.
 - **Si muore** di fame, di vecchiaia o sbranati.
 
-Le due specie convivono per 30 minuti simulati in 25 simulazioni su 27; entro un'ora una quasi sempre si estingue. Nei
+Le due specie convivono per 30 minuti simulati in 40 simulazioni su 51; entro un'ora una quasi sempre si estingue. Nei
 30 minuti gli erbivori arrivano a vedere più lontano del 27% e a correre più veloci del 18%.
 
 ## Cosa si può fare

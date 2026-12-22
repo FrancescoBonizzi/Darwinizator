@@ -1,5 +1,6 @@
 import { Application } from "pixi.js";
 import { trova } from "../pannello/dom.ts";
+import { riempiLegenda } from "../pannello/legenda.ts";
 import { SchermataSimulazione } from "../SchermataSimulazione.ts";
 import { CONFIGURAZIONE_INIZIALE } from "../simulazione/configurazione.ts";
 
@@ -50,6 +51,7 @@ export async function apriSimulazione(contenitore: HTMLElement): Promise<void> {
   osservatoreMisure.observe(mondo);
   adattaRisoluzione(mondo);
   try {
+    riempiLegenda(trova(contenitore, "#legenda"));
     schermata = new SchermataSimulazione(app, contenitore);
   } catch (errore) {
     console.error(errore);
@@ -113,6 +115,15 @@ const PAGINA = `
     </section>
 
     <div class="colonna-pannello">
+      <section class="riquadro">
+        <h2>Cosa guardare</h2>
+        <p>
+          Ogni figlio somiglia ai genitori, con piccole differenze casuali. Chi se la cava meglio lascia più figli, e i
+          tratti utili si diffondono. Dopo venti minuti simulati (a ×16 poco più di un minuto vero) gli erbivori vedono
+          più lontano: si legge nei grafici.
+        </p>
+        <ul id="legenda" class="legenda" aria-label="Legenda"></ul>
+      </section>
       <form id="avvio" class="riquadro">
         <h2>Nuova simulazione</h2>
         <div class="riga-seme">
