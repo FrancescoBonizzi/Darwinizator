@@ -7,7 +7,7 @@ Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (
 L'obiettivo è vedere quali tratti si affermano col passare delle generazioni.
 
 Nel mondo i carnivori sono punte e gli erbivori gocce, girati dove vanno, con le femmine più chiare. Chi ha fame
-ingrigisce, chi corre lascia una scia, e un lampo giallo segna ogni uccisione.
+ingrigisce, chi corre lascia una scia, e un lampo giallo segna le prede mangiate.
 
 ## Come funziona
 

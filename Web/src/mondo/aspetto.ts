@@ -1,4 +1,4 @@
-import { Graphics, Rectangle, type Renderer, type Texture } from "pixi.js";
+import { CanvasSource, Texture } from "pixi.js";
 import { haFame, type Animale, type Dieta, type Sesso } from "../simulazione/dominio.ts";
 
 /** Un colore per specie, chiaro nelle femmine. */
@@ -7,8 +7,8 @@ export const COLORI: Record<Dieta, Record<Sesso, number>> = {
   erbivoro: { maschio: 0x3478ff, femmina: 0x96c8ff },
 };
 export const COLORE_VEGETALE = 0x228b22;
-const COLORE_UCCISIONE = 0xffe278;
-const COLORE_CONTORNO = 0x05080f;
+const COLORE_UCCISIONE = "#ffe278";
+const COLORE_CONTORNO = "rgb(5 8 15 / 75%)";
 
 /** Chi ha fame ingrigisce, da subito quanto basta per notarlo e del tutto quando sta per morire. */
 const GRIGIO = 0x5c626e;
@@ -26,24 +26,32 @@ export interface Figure {
 }
 
 /** Gli animali sono bianchi, da tingere, e guardano a destra. Un filo scuro li stacca quando sono ammassati. */
-export function creaFigure(renderer: Renderer): Figure {
-  const contorno = { width: 0.7, color: COLORE_CONTORNO, alpha: 0.75 };
-  const punta = new Graphics().poly([6.5, 0, -4.5, 4, -2.5, 0, -4.5, -4]).fill(0xffffff).stroke(contorno);
-  const goccia = new Graphics()
-    .moveTo(-5.5, 0)
-    .arc(1, 0, 3.2, -2.1, 2.1)
-    .closePath()
-    .fill(0xffffff)
-    .stroke(contorno);
-  const raggi = new Graphics();
-  for (let i = 0; i < 6; ++i) {
-    const angolo = (i * Math.PI) / 3;
-    raggi.moveTo(Math.cos(angolo) * 5, Math.sin(angolo) * 5).lineTo(Math.cos(angolo) * 10, Math.sin(angolo) * 10);
-  }
-  raggi.stroke({ width: 1.5, color: COLORE_UCCISIONE });
+export function creaFigure(): Figure {
   return {
-    animali: { carnivoro: creaTexture(renderer, punta), erbivoro: creaTexture(renderer, goccia) },
-    uccisione: creaTexture(renderer, raggi),
+    animali: {
+      carnivoro: creaTexture((penna) => {
+        penna.moveTo(6.5, 0);
+        penna.lineTo(-4.5, 4);
+        penna.lineTo(-2.5, 0);
+        penna.lineTo(-4.5, -4);
+        coloraAnimale(penna);
+      }),
+      erbivoro: creaTexture((penna) => {
+        penna.moveTo(-5.5, 0);
+        penna.arc(1, 0, 3.2, -2.1, 2.1);
+        coloraAnimale(penna);
+      }),
+    },
+    uccisione: creaTexture((penna) => {
+      for (let i = 0; i < 6; ++i) {
+        const angolo = (i * Math.PI) / 3;
+        penna.moveTo(Math.cos(angolo) * 5, Math.sin(angolo) * 5);
+        penna.lineTo(Math.cos(angolo) * 10, Math.sin(angolo) * 10);
+      }
+      penna.lineWidth = 1.5;
+      penna.strokeStyle = COLORE_UCCISIONE;
+      penna.stroke();
+    }),
   };
 }
 
@@ -58,18 +66,30 @@ export function tinta(animale: Animale): number {
   return mescola(colore, GRIGIO, GRIGIO_APPENA_AFFAMATO + (1 - GRIGIO_APPENA_AFFAMATO) * digiuno);
 }
 
-function creaTexture(renderer: Renderer, disegno: Graphics): Texture {
-  const texture = renderer.generateTexture({
-    target: disegno,
-    frame: new Rectangle(-LATO_FIGURA / 2, -LATO_FIGURA / 2, LATO_FIGURA, LATO_FIGURA),
-    resolution: RISOLUZIONE_FIGURE,
-    antialias: true,
-    // Il mondo di solito è disegnato più piccolo della texture: senza mipmap i bordi sfarfallano.
-    textureSourceOptions: { autoGenerateMipmaps: true },
+function coloraAnimale(penna: CanvasRenderingContext2D): void {
+  penna.closePath();
+  penna.fillStyle = "#ffffff";
+  penna.fill();
+  penna.lineWidth = 0.7;
+  penna.strokeStyle = COLORE_CONTORNO;
+  penna.stroke();
+}
+
+/** L'origine della penna è al centro. Il mondo di solito è più piccolo della texture: senza mipmap i bordi sfarfallano. */
+function creaTexture(disegna: (penna: CanvasRenderingContext2D) => void): Texture {
+  // NOTE: da un canvas e non dal renderer. Se il browser perde il contesto grafico Pixi ricarica i canvas, mentre una
+  // texture disegnata dal renderer torna vuota e gli animali sparirebbero.
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = LATO_FIGURA * RISOLUZIONE_FIGURE;
+  const penna = canvas.getContext("2d");
+  if (penna === null) throw new Error("Il browser non può disegnare le figure degli animali");
+  penna.scale(RISOLUZIONE_FIGURE, RISOLUZIONE_FIGURE);
+  penna.translate(LATO_FIGURA / 2, LATO_FIGURA / 2);
+  penna.beginPath();
+  disegna(penna);
+  return new Texture({
+    source: new CanvasSource({ resource: canvas, resolution: RISOLUZIONE_FIGURE, autoGenerateMipmaps: true }),
   });
-  texture.source.updateMipmaps();
-  disegno.destroy();
-  return texture;
 }
 
 /** `quota` 0 dà il primo colore, 1 il secondo. */

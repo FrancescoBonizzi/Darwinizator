@@ -18,7 +18,7 @@ const MARGINE_RIQUADRO = 5;
 /** Fra il corpo e il nome, che non deve coprire la figura quando punta in alto. */
 const DISTANZA_NOME = 4;
 
-/** La scia passa dai punti toccati di corsa negli ultimi passi: in passi e non in ms, così è lunga uguale a ×16. */
+/** La scia passa dai punti toccati di corsa negli ultimi passi: in passi e non in ms, così a ×16 non si accorcia. */
 const DURATA_SCIA_PASSI = 24;
 const PASSI_FRA_PUNTI = 4;
 const TRASPARENZA_SCIA = 0.6;
@@ -43,6 +43,8 @@ interface FiguraAnimale {
   x: number;
   y: number;
   readonly punti: PuntoScia[];
+  /** L'ultimo passo in cui correva: lì finisce la scia. */
+  ultimaCorsa: number;
   /** I tratti che uniscono i punti fra loro e all'animale. */
   readonly scia: Sprite[];
 }
@@ -79,11 +81,12 @@ export class VistaMondo {
   /** Gli sprite tolti dalla scena, da riusare: nascite e morti sono continue. */
   private readonly liberi: Sprite[] = [];
   private giro = 0;
-  private ultimoPasso = 0;
+  /** Il passo a cui era la simulazione nel frame prima. */
+  private passoPrecedente = 0;
 
   constructor(app: Application, simulazione: Simulazione) {
     this.simulazione = simulazione;
-    this.figure = creaFigure(app.renderer);
+    this.figure = creaFigure();
     const lato = simulazione.config.latoAnimale + 2 * MARGINE_RIQUADRO;
     this.riquadro = new Graphics().rect(0, 0, lato, lato).stroke({ width: 1.5, color: 0xffd34d });
     this.riquadro.visible = false;
@@ -101,14 +104,13 @@ export class VistaMondo {
   /** `trascorsiMs`: il tempo reale dal frame prima, 0 in pausa. */
   aggiorna(selezionato: Animale | null, trascorsiMs: number): void {
     ++this.giro;
-    const passi = this.simulazione.numeroPasso - this.ultimoPasso;
-    this.ultimoPasso = this.simulazione.numeroPasso;
-    const svolta = 1 - SVOLTA_RESTANTE_PER_PASSO ** passi;
+    const svolta = 1 - SVOLTA_RESTANTE_PER_PASSO ** (this.simulazione.numeroPasso - this.passoPrecedente);
 
     this.aggiornaVegetali();
     for (const animali of this.simulazione.popolazione.values()) {
       for (const animale of animali) this.aggiornaAnimale(animale, svolta);
     }
+    this.passoPrecedente = this.simulazione.numeroPasso;
     this.aggiornaUccisioni(trascorsiMs);
     for (const [animale, figura] of this.animali) {
       if (figura.giro === this.giro) continue;
@@ -163,8 +165,7 @@ export class VistaMondo {
       if (figura === undefined) {
         // Un vegetale non si muove: posizione, lato e colore si scrivono una volta.
         const { posX, posY, larghezza, altezza } = vegetale.massa;
-        const sprite = this.prendi(this.stratoVegetali, Texture.WHITE);
-        sprite.setSize(larghezza);
+        const sprite = this.prendi(this.stratoVegetali, Texture.WHITE, larghezza);
         sprite.tint = COLORE_VEGETALE;
         sprite.position.set(posX + larghezza / 2, posY + altezza / 2);
         figura = { sprite, giro: 0 };
@@ -186,10 +187,10 @@ export class VistaMondo {
     const y = posY + altezza / 2;
     let figura = this.animali.get(animale);
     if (figura === undefined) {
-      const sprite = this.prendi(this.stratoAnimali, this.figure.animali[animale.dieta]);
-      sprite.setSize((LATO_FIGURA * larghezza) / LATO_DI_RIFERIMENTO);
+      const lato = (LATO_FIGURA * larghezza) / LATO_DI_RIFERIMENTO;
+      const sprite = this.prendi(this.stratoAnimali, this.figure.animali[animale.dieta], lato);
       sprite.rotation = Math.atan2(animale.direzioneY, animale.direzioneX);
-      figura = { sprite, nome: null, giro: 0, x, y, punti: [], scia: [] };
+      figura = { sprite, nome: null, giro: 0, x, y, punti: [], ultimaCorsa: 0, scia: [] };
       this.animali.set(animale, figura);
     }
     figura.giro = this.giro;
@@ -198,6 +199,10 @@ export class VistaMondo {
     if (x !== figura.x || y !== figura.y) {
       const rotta = Math.atan2(y - figura.y, x - figura.x) - sprite.rotation;
       sprite.rotation += Math.atan2(Math.sin(rotta), Math.cos(rotta)) * svolta;
+    }
+    if (animale.andatura === "correndo") {
+      figura.ultimaCorsa = this.simulazione.numeroPasso;
+      this.allungaScia(figura);
     }
     figura.x = x;
     figura.y = y;
@@ -214,34 +219,39 @@ export class VistaMondo {
     }
   }
 
-  /** Si allunga finché l'animale corre, poi si accorcia da sola perché i punti scadono. */
+  /** Aggiunge il punto in cui l'animale era nel frame prima: ha senso solo se da lì è arrivato di corsa. */
+  private allungaScia({ punti, x, y }: FiguraAnimale): void {
+    const ultimo = punti[punti.length - 1];
+    if (ultimo === undefined || this.passoPrecedente - ultimo.passo >= PASSI_FRA_PUNTI) {
+      punti.push({ passo: this.passoPrecedente, x, y });
+    }
+  }
+
+  /** Smettendo di correre si accorcia da sola, perché i tratti scadono. */
   private aggiornaScia(animale: Animale, figura: FiguraAnimale): void {
-    const { punti, scia, x, y } = figura;
+    const { punti, scia } = figura;
     const passo = this.simulazione.numeroPasso;
-    while (punti.length > 0 && passo - punti[0]!.passo > DURATA_SCIA_PASSI) punti.shift();
+    // Un tratto scade con la sua fine e non col suo inizio: un frame può durare più passi di tutta la scia.
+    const etaTratto = (i: number): number => passo - (punti[i + 1]?.passo ?? figura.ultimaCorsa);
+    while (punti.length > 0 && etaTratto(0) >= DURATA_SCIA_PASSI) punti.shift();
 
     for (let i = 0; i < punti.length; ++i) {
       const da = punti[i]!;
       const a = punti[i + 1] ?? figura;
       let tratto = scia[i];
       if (tratto === undefined) {
-        tratto = this.prendi(this.stratoScie, Texture.WHITE);
+        tratto = this.prendi(this.stratoScie, Texture.WHITE, 0);
         tratto.anchor.set(0, 0.5);
         tratto.tint = COLORI[animale.dieta].maschio;
         scia.push(tratto);
       }
-      const freschezza = 1 - (passo - da.passo) / (DURATA_SCIA_PASSI + PASSI_FRA_PUNTI);
+      const freschezza = 1 - etaTratto(i) / DURATA_SCIA_PASSI;
       tratto.position.set(da.x, da.y);
       tratto.rotation = Math.atan2(a.y - da.y, a.x - da.x);
       tratto.setSize(Math.hypot(a.x - da.x, a.y - da.y), SPESSORE_SCIA * freschezza);
       tratto.alpha = TRASPARENZA_SCIA * freschezza;
     }
     while (scia.length > punti.length) this.libera(scia.pop()!);
-
-    const ultimo = punti[punti.length - 1];
-    if (animale.andatura === "correndo" && (ultimo === undefined || passo - ultimo.passo >= PASSI_FRA_PUNTI)) {
-      punti.push({ passo, x, y });
-    }
   }
 
   private togliAnimale(animale: Animale, { sprite, nome, scia }: FiguraAnimale): void {
@@ -252,7 +262,7 @@ export class VistaMondo {
   }
 
   private segnaUccisione({ massa }: Animale): void {
-    const sprite = this.prendi(this.stratoUccisioni, this.figure.uccisione);
+    const sprite = this.prendi(this.stratoUccisioni, this.figure.uccisione, LATO_FIGURA);
     sprite.position.set(massa.posX + massa.larghezza / 2, massa.posY + massa.altezza / 2);
     this.uccisioni.push({ sprite, etaMs: 0 });
   }
@@ -281,10 +291,11 @@ export class VistaMondo {
     return nome;
   }
 
-  /** Uno sprite col centro nella posizione, dritto, opaco e senza tinta; la misura la dà chi lo prende. */
-  private prendi(strato: Container, texture: Texture): Sprite {
+  /** Uno sprite quadrato, col centro nella posizione, dritto, opaco e senza tinta: niente resta di chi lo usava prima. */
+  private prendi(strato: Container, texture: Texture, lato: number): Sprite {
     const sprite = this.liberi.pop() ?? new Sprite();
     sprite.texture = texture;
+    sprite.setSize(lato);
     sprite.anchor.set(0.5);
     sprite.rotation = 0;
     sprite.alpha = 1;
