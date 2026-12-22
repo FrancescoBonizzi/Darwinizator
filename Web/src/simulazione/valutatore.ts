@@ -3,7 +3,7 @@ import { CORPO_DI_RIFERIMENTO, PESI_CONSUMO_BASE, type Configurazione } from "./
 import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
 import type { Generatore } from "./generatore.ts";
 
-/** La corsa serve solo a inseguire la preda e a fuggire. */
+/** Si corre per inseguire la preda e per fuggire, anche quando la via di fuga è occupata e ci si muove verso altri. */
 export type Andatura = "camminando" | "correndo";
 
 // Le regole di un singolo animale, difetti compresi (ROADMAP.md, fase 2):

@@ -74,14 +74,15 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
 
 - **Vivere costa**: 1 di energia al secondo per un animale di riferimento, per il 40% fisso e per il resto in proporzione
   a riserva (energia massima), attacco e difesa.
-- **Due andature**: di corsa per inseguire la preda e per fuggire, al 40% della velocità per tutto il resto. Camminare
-  costa 1 al secondo in proporzione alla velocità, correre 8 col quadrato della velocità.
+- **Due andature**: di corsa per inseguire la preda e per fuggire, al 40% della velocità per tutto il resto. Chi ha la
+  via di fuga occupata resta di corsa anche se va verso il partner o il gruppo. Camminare costa 1 al secondo in
+  proporzione alla velocità, correre 8 col quadrato della velocità.
 - **La nascita la pagano i genitori**, metà ciascuno. L'intervallo di riproduzione riparte dall'età a cui è nato il
   figlio: chi resta a lungo senza partner non recupera le nascite perse.
 - **Ogni tratto viene da uno dei due genitori**, a caso, con una mutazione di ±2% del suo valore.
 - **La resa di un pasto è del cibo**, non un tratto. Ogni preda si mangia una volta sola: prima la mangiava di nuovo ogni
   carnivoro a contatto nello stesso passo, ed era il 40% dei pasti.
-- Nemico e vegetale scelti sono i più vicini.
+- Nemico e vegetale scelti sono i più vicini. Un morto non si insegue, non si mangia e non fa da partner.
 
 Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100), prima (`a8bf9e4`) e dopo:
 
