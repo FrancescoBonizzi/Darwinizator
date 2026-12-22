@@ -167,8 +167,7 @@ export class VistaMondo {
   }
 }
 
-/** Proporzionale all'energia. L'energia massima è un tratto che muta e può scendere fino a zero e sotto. */
+/** Proporzionale all'energia. */
 function trasparenza(animale: Animale): number {
-  if (animale.energiaMassima <= 0) return TRASPARENZA_MINIMA;
   return Math.min(1, Math.max(TRASPARENZA_MINIMA, animale.energia / animale.energiaMassima));
 }

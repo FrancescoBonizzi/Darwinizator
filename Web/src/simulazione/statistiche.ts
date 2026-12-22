@@ -10,7 +10,6 @@ export const NOMI_TRATTI: readonly (keyof Tratti)[] = [
   "intervalloRiproduzione",
   "energiaMassima",
   "sogliaFame",
-  "energiaPerPasto",
 ];
 
 export interface Distribuzione {

@@ -94,7 +94,6 @@ export class Generatore {
       intervalloRiproduzione: f(c.intervalloRiproduzione),
       energiaMassima: f(c.energiaMassima),
       sogliaFame: f(c.sogliaFame),
-      energiaPerPasto: f(dieta === "erbivoro" ? c.energiaPerPastoVegetale : c.energiaPerPastoAnimale),
     };
   }
 

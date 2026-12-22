@@ -10,9 +10,7 @@ media e deviazione standard dei tratti dei vivi, per specie e generazione).
 
   npm run simulazioni -- [--semi 10] [--primo-seme 1] [--secondi 600] [--tetto ${TETTO_VIVI}] [--uscita simulazioni.json]
 
-La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto: senza un
-limite inferiore ai tratti, l'intervallo di riproduzione può scendere sotto zero e la popolazione esplode
-(seme 4, verso i 450 s).`;
+La simulazione si ferma prima se entrambe le specie si estinguono, o se gli animali vivi superano --tetto.`;
 
 const { values } = parseArgs({
   options: {

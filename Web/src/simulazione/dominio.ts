@@ -55,7 +55,6 @@ export interface Tratti {
   intervalloRiproduzione: number;
   energiaMassima: number;
   sogliaFame: number;
-  energiaPerPasto: number;
 }
 
 export interface Animale extends ConMassa, Tratti {

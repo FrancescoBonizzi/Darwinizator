@@ -1,11 +1,15 @@
 import type { Casualita } from "./casualita.ts";
-import type { Configurazione } from "./configurazione.ts";
+import { CORPO_DI_RIFERIMENTO, PESI_CONSUMO_BASE, type Configurazione } from "./configurazione.ts";
 import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
 import type { Generatore } from "./generatore.ts";
 
+/** La corsa serve solo a inseguire la preda e a fuggire. */
+export type Andatura = "camminando" | "correndo";
+
 // Le regole di un singolo animale, difetti compresi (ROADMAP.md, fase 2):
-// - si vede il primo della lista entro il raggio, non il più vicino;
-// - nemici e alleati non si scartano da morti: un cadavere si può mangiare di nuovo nello stesso passo;
+// - fra gli alleati si sceglie il primo della lista entro il raggio, non il più vicino;
+// - un genitore che non ha abbastanza energia per la nascita muore, e la parte che manca nasce dal nulla;
+// - chi muore attaccando ma uccide la preda la mangia, e sopravvive;
 // - la griglia ha celle da 1 px e si controlla solo la cella di destinazione;
 // - ci si muove solo in diagonale.
 export class Valutatore {
@@ -16,7 +20,10 @@ export class Valutatore {
   private readonly vegetali: Vegetale[];
   /** Animali per cella intera (x * altezza + y) del loro angolo in alto a sinistra. */
   private readonly griglia: Animale[][];
-  private readonly costoMovimento: number;
+  private readonly consumoBase: number;
+  private readonly consumoCamminando: number;
+  private readonly consumoCorrendo: number;
+  private readonly quotaVelocitaCamminando: number;
   private readonly costoAttacco: number;
   private readonly invecchiamento: number;
   private readonly tolleranza: number;
@@ -33,7 +40,10 @@ export class Valutatore {
     this.generatore = generatore;
     this.popolazione = popolazione;
     this.vegetali = vegetali;
-    this.costoMovimento = f(config.costoEnergeticoMovimento);
+    this.consumoBase = f(config.consumoBase);
+    this.consumoCamminando = f(config.consumoCamminando);
+    this.consumoCorrendo = f(config.consumoCorrendo);
+    this.quotaVelocitaCamminando = f(config.quotaVelocitaCamminando);
     this.costoAttacco = f(config.costoEnergeticoAttacco);
     this.invecchiamento = f(config.invecchiamentoPerPasso);
     this.tolleranza = f(config.tolleranzaCollisione);
@@ -51,28 +61,39 @@ export class Valutatore {
     return f(dx * dx + dy * dy);
   }
 
-  primoNemicoInVista(animale: Animale): Animale | null {
-    for (const [dieta, animali] of this.popolazione) {
-      if (dieta === animale.dieta) continue;
-      for (const altro of animali) {
-        if (this.distanzaAlQuadrato(altro, animale) <= animale.distanzaVista) return altro;
-      }
-    }
-    return null;
+  nemicoPiuVicino(animale: Animale): Animale | null {
+    const nemici = this.popolazione.get(animale.dieta === "carnivoro" ? "erbivoro" : "carnivoro") ?? [];
+    return this.piuVicino(animale, nemici, (nemico) => this.morto(nemico));
   }
 
-  primoVegetaleInVista(animale: Animale): Vegetale | null {
-    for (const vegetale of this.vegetali) {
-      if (vegetale.mangiato) continue;
-      if (this.distanzaAlQuadrato(animale, vegetale) <= animale.distanzaVista) return vegetale;
+  vegetalePiuVicino(animale: Animale): Vegetale | null {
+    return this.piuVicino(animale, this.vegetali, (vegetale) => vegetale.mangiato);
+  }
+
+  /**
+   * Il più vicino entro la vista; a pari distanza l'ultimo della lista. Chi è morto in questo passo è ancora nella
+   * lista e va scartato: ogni predatore a contatto lo mangerebbe di nuovo, creando energia.
+   */
+  private piuVicino<T extends ConMassa>(
+    animale: Animale,
+    candidati: readonly T[],
+    daScartare: (candidato: T) => boolean,
+  ): T | null {
+    let trovato: T | null = null;
+    let minima = animale.distanzaVista;
+    for (const candidato of candidati) {
+      const distanza = this.distanzaAlQuadrato(candidato, animale);
+      if (distanza > minima || daScartare(candidato)) continue;
+      minima = distanza;
+      trovato = candidato;
     }
-    return null;
+    return trovato;
   }
 
   /** Senza `perRiprodursi`, il primo alleato in vista; con, il primo di sesso opposto pronto a riprodursi. */
   primoAlleatoInVista(animale: Animale, perRiprodursi: boolean): Animale | null {
     for (const altro of this.popolazione.get(animale.dieta) ?? []) {
-      if (altro === animale) continue;
+      if (altro === animale || this.morto(altro)) continue;
       if (perRiprodursi && altro.sesso === animale.sesso) continue;
       if (perRiprodursi && !this.prontoARiprodursi(altro)) continue;
       if (this.distanzaAlQuadrato(animale, altro) <= animale.distanzaVista) return altro;
@@ -80,15 +101,15 @@ export class Valutatore {
     return null;
   }
 
-  avvicina(chi: Animale, verso: ConMassa, durataPassoS: number): boolean {
-    const passo = f(chi.velocita * durataPassoS);
+  avvicina(chi: Animale, verso: ConMassa, andatura: Andatura, durataPassoS: number): boolean {
+    const passo = this.spostamento(chi, andatura, durataPassoS);
     const dx = chi.massa.posX <= verso.massa.posX ? passo : -passo;
     const dy = chi.massa.posY <= verso.massa.posY ? passo : -passo;
     return this.sposta(chi, dx, dy);
   }
 
   fuggi(chi: Animale, da: Animale, durataPassoS: number): boolean {
-    const passo = f(chi.velocita * durataPassoS);
+    const passo = this.spostamento(chi, "correndo", durataPassoS);
     const dx = chi.massa.posX <= da.massa.posX ? -passo : passo;
     const dy = chi.massa.posY <= da.massa.posY ? -passo : passo;
     return this.sposta(chi, dx, dy);
@@ -97,8 +118,14 @@ export class Valutatore {
   muoviACaso(chi: Animale, durataPassoS: number): boolean {
     const segnoX = this.casualita.prossimoDouble() >= 0.5 ? 1 : -1;
     const segnoY = this.casualita.prossimoDouble() >= 0.5 ? 1 : -1;
-    const passo = f(chi.velocita * durataPassoS);
+    const passo = this.spostamento(chi, "camminando", durataPassoS);
     return this.sposta(chi, segnoX * passo, segnoY * passo);
+  }
+
+  /** In px su ciascun asse. */
+  private spostamento(chi: Animale, andatura: Andatura, durataPassoS: number): number {
+    const velocita = andatura === "correndo" ? chi.velocita : f(chi.velocita * this.quotaVelocitaCamminando);
+    return f(velocita * durataPassoS);
   }
 
   /** Dentro il mondo; fermo, e restituisce false, se la destinazione si sovrappone a un altro animale. */
@@ -124,8 +151,12 @@ export class Valutatore {
     return false;
   }
 
+  /** L'energia con cui nasce il figlio la danno i genitori, metà ciascuno. */
   accoppia(padre: Animale, madre: Animale): Animale {
     const figlio = this.generatore.creaFiglio(padre, madre);
+    const meta = f(figlio.energia / 2);
+    padre.energia = f(padre.energia - meta);
+    madre.energia = f(madre.energia - meta);
     padre.prossimaEtaRiproduzione = f(padre.prossimaEtaRiproduzione + padre.intervalloRiproduzione);
     madre.prossimaEtaRiproduzione = f(madre.prossimaEtaRiproduzione + madre.intervalloRiproduzione);
     this.cella(figlio.massa.posX, figlio.massa.posY).push(figlio);
@@ -156,13 +187,29 @@ export class Valutatore {
   }
 
   private nutri(animale: Animale): void {
-    animale.energia = f(animale.energia + animale.energiaPerPasto);
+    const pasto = animale.dieta === "erbivoro" ? this.config.energiaPerPastoVegetale : this.config.energiaPerPastoAnimale;
+    animale.energia = f(animale.energia + f(pasto));
     if (animale.energia > animale.energiaMassima) animale.energia = animale.energiaMassima;
   }
 
-  /** Il costo del movimento è fisso per passo, indipendente da velocità e distanza percorsa. */
-  pagaMovimento(animale: Animale): void {
-    animale.energia = f(animale.energia - this.costoMovimento);
+  /**
+   * Una volta per passo, con le stesse leggi per le due specie: vivere costa di più a chi ha più riserva, attacco e
+   * difesa; muoversi costa in base all'andatura, anche a chi trova la destinazione occupata.
+   */
+  consuma(animale: Animale, andatura: Andatura, durataPassoS: number): void {
+    const pesi = PESI_CONSUMO_BASE;
+    const riferimento = CORPO_DI_RIFERIMENTO;
+    const riserva = f(f(pesi.energiaMassima) * f(animale.energiaMassima / riferimento.energiaMassima));
+    const attacco = f(f(pesi.attacco) * f(animale.attacco / riferimento.attacco));
+    const difesa = f(f(pesi.difesa) * f(animale.difesa / riferimento.difesa));
+    const vivere = f(this.consumoBase * f(f(f(f(pesi.fisso) + riserva) + attacco) + difesa));
+
+    const velocita = f(animale.velocita / riferimento.velocita);
+    const muoversi =
+      andatura === "correndo"
+        ? f(this.consumoCorrendo * f(velocita * velocita))
+        : f(this.consumoCamminando * velocita);
+    animale.energia = f(animale.energia - f(f(vivere + muoversi) * durataPassoS));
   }
 
   invecchia(essere: { eta: number }): void {

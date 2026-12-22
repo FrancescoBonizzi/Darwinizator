@@ -1,4 +1,4 @@
-// Tutti i valori della simulazione: con la fase 2 della roadmap diventano le manopole dell'esperimento.
+// Tutti i valori della simulazione: sono le manopole dell'esperimento.
 
 export interface Configurazione {
   readonly larghezzaMondo: number;
@@ -12,10 +12,19 @@ export interface Configurazione {
   readonly popolazionePerSpecie: number;
   readonly numeroVegetali: number;
 
+  /** Quanto rende un pasto dipende dal cibo, non da chi lo mangia: non è un tratto ereditario. */
   readonly energiaPerPastoAnimale: number;
   readonly energiaPerPastoVegetale: number;
-  /** Per passo, indipendente da velocità e distanza. */
-  readonly costoEnergeticoMovimento: number;
+
+  // I tre consumi sono energia al secondo, uguali per le due specie; il costo dell'attacco è per attacco.
+  /** Quanto costa vivere a un animale con il CORPO_DI_RIFERIMENTO, anche da fermo. */
+  readonly consumoBase: number;
+  /** In più, camminando: cresce con la velocità. */
+  readonly consumoCamminando: number;
+  /** In più, correndo: cresce col quadrato della velocità. */
+  readonly consumoCorrendo: number;
+  /** Frazione della velocità a cui si cammina: `velocita` è quella di corsa. */
+  readonly quotaVelocitaCamminando: number;
   readonly costoEnergeticoAttacco: number;
 
   /** Valori iniziali dei tratti ereditari. */
@@ -31,7 +40,7 @@ export interface Configurazione {
   readonly difesa: number;
 
   readonly invecchiamentoPerPasso: number;
-  /** La mutazione è uniforme in [-ampiezza, +ampiezza), in unità assolute. */
+  /** Frazione del tratto: 0,02 è ±2%. Sulla vista, che è al quadrato, vale circa ±1% del raggio. */
   readonly ampiezzaMutazione: number;
   /** Il dado di attacco e di difesa vale da 1 a questo valore escluso. */
   readonly dadoCombattimentoMaxEscluso: number;
@@ -46,6 +55,12 @@ export interface Configurazione {
 
 const TICK_AL_SECONDO = 10_000_000;
 
+/** I tratti per cui i consumi valgono quanto scritto in configurazione. NOTE: fissi, non sono i valori iniziali. */
+export const CORPO_DI_RIFERIMENTO = { velocita: 100, energiaMassima: 100, attacco: 5, difesa: 5 } as const;
+
+/** Come si divide il consumo di base: una parte fissa, il resto in proporzione a riserva, attacco e difesa. */
+export const PESI_CONSUMO_BASE = { fisso: 0.4, energiaMassima: 0.2, attacco: 0.2, difesa: 0.2 } as const;
+
 export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   larghezzaMondo: 500,
   altezzaMondo: 500,
@@ -55,25 +70,28 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   intervalloGenerazioneVegetaliTick: 15 * TICK_AL_SECONDO,
   intervalloAggiornamentoDatiTick: 1 * TICK_AL_SECONDO,
 
-  popolazionePerSpecie: 25,
-  numeroVegetali: 80,
+  popolazionePerSpecie: 40,
+  numeroVegetali: 450,
 
-  energiaPerPastoAnimale: 25,
+  energiaPerPastoAnimale: 70,
   energiaPerPastoVegetale: 15,
-  costoEnergeticoMovimento: 0.05,
+  consumoBase: 1,
+  consumoCamminando: 1,
+  consumoCorrendo: 8,
+  quotaVelocitaCamminando: 0.4,
   costoEnergeticoAttacco: 0.08,
 
-  intervalloRiproduzione: 5,
-  sogliaFame: 50,
+  intervalloRiproduzione: 3.4,
+  sogliaFame: 40,
   energiaMassima: 100,
   durataVita: 30,
   velocita: 100,
   distanzaVista: 10000,
-  attacco: 5,
+  attacco: 6,
   difesa: 5,
 
   invecchiamentoPerPasso: 0.01,
-  ampiezzaMutazione: 1,
+  ampiezzaMutazione: 0.02,
   dadoCombattimentoMaxEscluso: 3,
   energiaAnimaleMangiato: -10,
   tolleranzaCollisione: 2,
