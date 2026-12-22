@@ -137,7 +137,7 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
   diversi, 9 semi ciascuno, prima del costo dell'intervallo) non cambiava niente. Ipotesi non provata: gli erbivori
   hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
 - [x] L'intervallo di riproduzione non costava. Partendo da 0,3, con la mutazione al 4%, ora in 10 minuti risale del 6%
-  (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1% in 10 minuti, il 3% in 30.
+  (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1-2% in 10 minuti, il 3% in 30.
 - [x] **La soglia della fame resta senza un costo suo**, per scelta: è un comportamento, non una parte del corpo da
   mantenere. Partendo da 50 scende del 2% in 10 minuti; partendo da 15 o da 5, con la mutazione al 4%, resta ferma.
   Provati e scartati: figli più deboli da genitori magri (nessun effetto), combattimento più debole a digiuno (carnivori
@@ -164,11 +164,13 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
   confronta con `distanzaAlQuadrato`. Qui si decide l'unità del tratto.
 - [ ] **Le collisioni sfuggono**: la griglia ha celle da 1 px e il controllo guarda solo la cella di
   destinazione, mentre gli animali misurano 6×6. Due animali quasi sovrapposti possono anche bloccarsi a vicenda
-  andando verso lo stesso cibo: circa il 5% dei passi verso un vegetale, al massimo per 6,7 s (semi 1-6). E un
+  andando verso lo stesso cibo: circa il 5% dei passi verso un vegetale, al massimo per 5,3 s (semi 1-6). E un
   carnivoro oltre i 360 px/s, il doppio di oggi, può fermarsi accanto alla preda senza toccarla.
-- [ ] **Chi fugge non vede il bordo del mondo**: va dritto anche contro il muro, e dal 16 al 21% delle uccisioni avviene
+- [ ] **Chi fugge non vede il bordo del mondo**: va dritto anche contro il muro, e dal 16 al 22% delle uccisioni avviene
   lì (semi 201-212). Far scivolare la preda lungo il muro non basta (14-19%, stessa convivenza): serve che scelga la
   direzione di fuga guardando lo spazio che ha.
+- [ ] **Chi fugge con la via occupata può pagare la corsa camminando**: se non ha altro da fare vaga a metà velocità, ma
+  il consumo resta quello della corsa. Riguarda circa lo 0,2% dei passi di corsa degli erbivori (semi 1-3).
 - [x] Ci si muoveva solo in diagonale.
 - [ ] **Unità miste**: l'età avanza di una quantità fissa per passo (`invecchia`) e il costo dell'attacco si paga a ogni
   passo a contatto, mentre consumi e velocità sono per secondo. Tutto in secondi, così i parametri hanno
