@@ -175,5 +175,7 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
 
 ### 3. Grafica
 
-- [ ] Valutare se sostituire quadrati e puntini colorati con una grafica più leggibile: si deve capire a
-  colpo d'occhio chi è carnivoro o erbivoro, maschio o femmina, affamato, e cosa sta facendo.
+- [x] Forme al posto dei quadrati, per capire a colpo d'occhio chi è un animale e cosa sta facendo: i carnivori sono punte
+  e gli erbivori gocce, girati dove vanno; le femmine hanno la tinta chiara della specie; chi ha fame ingrigisce, e non
+  diventa più trasparente; chi corre lascia una scia; un lampo segna le uccisioni. Le nascite non hanno un segno: sono
+  sette od otto al secondo. Provati e scartati: cerchi col muso, solo contorno per chi ha fame.

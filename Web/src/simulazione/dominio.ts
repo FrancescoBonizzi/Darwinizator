@@ -45,6 +45,9 @@ export interface ConMassa {
   readonly massa: Massa;
 }
 
+/** Si corre per inseguire la preda e per fuggire, si cammina per tutto il resto. */
+export type Andatura = "fermo" | "camminando" | "correndo";
+
 /** I tratti ereditari: il figlio li riceve dai genitori con una mutazione (vedi evoluzione.ts). */
 export interface Tratti {
   /** In secondi, come l'età. */
@@ -65,7 +68,6 @@ export interface Animale extends ConMassa, Tratti {
   readonly nome: string;
   readonly dieta: Dieta;
   readonly sesso: Sesso;
-  readonly colore: string;
   /** I nomi e non gli animali: un rimando terrebbe in memoria tutti gli antenati. Null per i fondatori. */
   nomePadre: string | null;
   nomeMadre: string | null;
@@ -78,12 +80,15 @@ export interface Animale extends ConMassa, Tratti {
   /** Dove è diretto, come vettore di lunghezza 1: chi vaga prosegue da lì. */
   direzioneX: number;
   direzioneY: number;
+  /** Quella dell'ultimo passo: decide il consumo. */
+  andatura: Andatura;
+  /** Un predatore l'ha ucciso e mangiato. */
+  mangiato: boolean;
 }
 
 export interface Vegetale extends ConMassa {
   eta: number;
   mangiato: boolean;
-  readonly colore: string;
 }
 
 export function haFame(animale: Animale): boolean {

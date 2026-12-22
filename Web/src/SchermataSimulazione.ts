@@ -151,7 +151,7 @@ export class SchermataSimulazione {
     motore.avanza(trascorsiMs);
     if (motore.esito !== null && !eraFinita) this.alTermine(corso);
 
-    if (this.disegno) vista.aggiorna(this.selezionato);
+    if (this.disegno) vista.aggiorna(this.selezionato, motore.inPausa ? 0 : trascorsiMs);
     this.grafici.aggiorna(serie);
 
     this.msDagliUltimiTesti += trascorsiMs;
