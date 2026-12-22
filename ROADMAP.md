@@ -72,8 +72,9 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
 
 **Il modello di oggi**, con le stesse leggi per le due specie:
 
-- **Vivere costa** 0,9 di energia al secondo a un animale di riferimento: per il 30% fisso, il resto in proporzione a
-  riserva (energia massima), attacco, difesa, raggio della vista e durata della vita.
+- **Vivere costa** 0,9 di energia al secondo a un animale di riferimento: per il 10% fisso, il resto in proporzione a
+  riserva (energia massima), attacco, difesa, raggio della vista e durata della vita, e al contrario dell'intervallo di
+  riproduzione: tenersi pronti a un figlio più spesso costa di più.
 - **Tre andature**: di corsa per inseguire e per fuggire, a metà velocità per tutto il resto, fermo chi riposa. Camminare
   costa 1 al secondo in proporzione alla velocità, correre 3,2 col suo quadrato, stare fermi niente.
 - **Non si corre sempre uguale**: giovani e vecchi perdono fino al 30% della velocità di corsa, e chi ha poca energia
@@ -100,23 +101,25 @@ Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100):
 | --- | --- | --- | --- | --- |
 | Prima della fase 2 (`a8bf9e4`) | 59 | 39 | 2 | 0 |
 | Energia, passo e corsa (`0c2212b`) | 0 | 0 | 100 | 39 |
-| Caccia e riproduzione | 0 | 0 | 100 | 92 |
+| Caccia e riproduzione | 0 | 0 | 100 | 91 |
 
-Nelle altre 8 spariscono i carnivori. Nei 92 semi vivono in media 40 carnivori e 230 erbivori. Metà delle prede uccise
-è nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In oltre 450 mila nascite nessun genitore è
+Nelle altre 9 spariscono i carnivori. Nei 91 semi vivono in media 39 carnivori e 224 erbivori. Metà delle prede uccise
+è nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In oltre 430 mila nascite nessun genitore è
 rimasto con la fame e nessuna energia è nata dal nulla.
 
-**Cosa viene selezionato** (medie dei 92 semi a 10 minuti): gli erbivori diventano più veloci del 19% in 54 generazioni;
-nei carnivori, in 30 generazioni, nessun tratto si sposta più del 3%.
+**Cosa viene selezionato** (medie dei 91 semi a 10 minuti): gli erbivori diventano più veloci del 19% in 54 generazioni;
+nei carnivori, in 29 generazioni, nessun tratto si sposta più del 3%.
 
 **Quanto è solido** (22 dicembre 2026, semi mai usati per cercare i parametri):
 
 - Con tutti i parametri spostati a caso fino al 10% le specie convivono in 23 semi su 40: i valori iniziali vengono da una
   ricerca, e il modello ne dipende.
-- Togliendo un pezzo alla volta (12 semi ciascuno), la convivenza crolla senza il gruppo (1), se si fugge appena si vede
+- Il pasto di un carnivoro è passato da 47 a 62: ora le prede fuggono anche affamate e cacciare rende meno. Con
+  47, a parità del resto, le specie convivono in 10 semi su 20 invece che in 19 (semi 1-20).
+- Togliendo un pezzo alla volta (12 semi ciascuno), la convivenza crolla senza il gruppo (2), se si fugge appena si vede
   il predatore (0), con lo stesso corpo per le due specie (0) e se si mangia solo per fame (0). Regge senza il calo della
-  corsa per età (11), senza quello a digiuno (9) e senza il controllo dell'energia prima della nascita (10).
-- Il calo per età si vede in chi viene ucciso: senza, le prede nel secondo terzo di vita sono il 32% e le vecchie il 21%.
+  corsa per età (10), senza quello a digiuno (8) e senza il controllo dell'energia prima della nascita (12).
+- Il calo per età si vede in chi viene ucciso: senza, le prede nel secondo terzo di vita sono il 31% e le vecchie il 21%.
 
 **Provato e scartato**: il riparo dell'erba, la crescita dei giovani, i costi quadratici del corpo, la preda bloccata
 durante l'attacco (18 semi su 20 senza, 19 con). Un prototipo precedente arrivava a 68 semi su 100, ma solo perché i
@@ -128,11 +131,17 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
 - [x] Un genitore che non poteva pagare la nascita moriva, e ciò che mancava nasceva dal nulla.
 - [x] Vista e durata della vita non costavano, e il costo di un attacco non dipendeva dalla forza.
 - [x] Chi moriva attaccando ma uccideva la preda la mangiava e sopravviveva.
-- [ ] **Oltre i 10 minuti i carnivori spariscono**: in 16 semi su 16 entro 26 minuti (mediana 16). Le prede diventano
-  sempre più veloci (+43%) e i carnivori non tengono il passo; con la mutazione a zero le specie convivono per 30
-  minuti in 5 semi su 5. Far costare a riposo un corpo veloce (tre pesi diversi, 9 semi ciascuno) non cambia niente.
-  Ipotesi non provata: gli erbivori hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
-- [ ] **Intervallo di riproduzione e soglia della fame non costano**: in 10 minuti si spostano meno del 3%.
+- [ ] **Oltre i 10 minuti i carnivori spariscono**: in 16 semi su 16 entro 25 minuti (mediana 19,5). Le prede diventano
+  sempre più veloci (+51%) e i carnivori non tengono il passo. Conta soprattutto l'evoluzione: con la mutazione a zero,
+  sugli stessi semi, le specie convivono per 30 minuti in 11 su 16. Far costare a riposo un corpo veloce (tre pesi
+  diversi, 9 semi ciascuno, prima del costo dell'intervallo) non cambiava niente. Ipotesi non provata: gli erbivori
+  hanno quasi il doppio delle generazioni nello stesso tempo e molti più individui.
+- [x] L'intervallo di riproduzione non costava. Partendo da 0,3, con la mutazione al 4%, ora in 10 minuti risale del 6%
+  (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1% in 10 minuti, il 3% in 30.
+- [x] **La soglia della fame resta senza un costo suo**, per scelta: è un comportamento, non una parte del corpo da
+  mantenere. Partendo da 50 scende del 2% in 10 minuti; partendo da 15 o da 5, con la mutazione al 4%, resta ferma.
+  Provati e scartati: figli più deboli da genitori magri (nessun effetto), combattimento più debole a digiuno (carnivori
+  estinti in 18 semi su 18) e corsa più penalizzata a digiuno (in 16 su 18).
 
 **Corretti**
 

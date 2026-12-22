@@ -76,16 +76,21 @@ export const CORPO_DI_RIFERIMENTO = {
   difesa: 5,
   raggioVista: 100,
   durataVita: 30,
+  intervalloRiproduzione: 5,
 } as const;
 
-/** Come si divide il consumo di base: una parte fissa, il resto in proporzione ai tratti. */
+/**
+ * Come si divide il consumo di base: una parte fissa, il resto in proporzione ai tratti. L'intervallo di riproduzione
+ * pesa al contrario: tenersi pronti a un figlio più spesso costa di più.
+ */
 export const PESI_CONSUMO_BASE = {
-  fisso: 0.3,
+  fisso: 0.1,
   energiaMassima: 0.2,
   attacco: 0.15,
   difesa: 0.15,
   raggioVista: 0.1,
   durataVita: 0.1,
+  fertilita: 0.2,
 } as const;
 
 export const CONFIGURAZIONE_INIZIALE: Configurazione = {

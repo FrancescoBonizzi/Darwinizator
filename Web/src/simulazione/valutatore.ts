@@ -283,6 +283,7 @@ export class Valutatore {
     corpo = f(corpo + quota(pesi.difesa, animale.difesa, riferimento.difesa));
     corpo = f(corpo + quota(pesi.raggioVista, f(Math.sqrt(animale.distanzaVista)), riferimento.raggioVista));
     corpo = f(corpo + quota(pesi.durataVita, animale.durataVita, riferimento.durataVita));
+    corpo = f(corpo + quota(pesi.fertilita, riferimento.intervalloRiproduzione, animale.intervalloRiproduzione));
     const vivere = f(this.consumoBase * corpo);
     const muoversi = this.consumoDelMovimento(f(animale.velocita / riferimento.velocita), andatura);
     animale.energia = f(animale.energia - f(f(vivere + muoversi) * durataPassoS));
