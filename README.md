@@ -1,6 +1,6 @@
 # Darwinizator
 
-![Una simulazione: il mondo a sinistra, popolazione e tratti di un animale a destra](assets/darwinizator.gif)
+![Una simulazione: il mondo a sinistra, popolazione, tratti di un animale e legenda a destra](assets/darwinizator.gif)
 
 Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (rossi) e vegetali (verdi) in un mondo
 2D. Il figlio eredita ogni tratto (velocità, vista, attacco, difesa, energia…) da uno dei genitori, con una mutazione.
