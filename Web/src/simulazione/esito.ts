@@ -3,8 +3,8 @@ import type { Simulazione } from "./simulazione.ts";
 export type Esito = "estinzione" | "esplosione";
 
 /**
- * Tetto predefinito di animali vivi. L'energia viene solo dai vegetali, che sono limitati: nelle prove ai valori
- * estremi i vivi sono arrivati a 2136. Il tetto difende la pagina da una combinazione non provata.
+ * Tetto predefinito di animali vivi. Ai valori iniziali non si raggiunge (548 al massimo in 100 semi da 10 minuti), ma
+ * con parametri estremi sì: consumi a zero, vegetali al massimo e molti erbivori che si riproducono di continuo.
  */
 export const TETTO_VIVI = 5000;
 

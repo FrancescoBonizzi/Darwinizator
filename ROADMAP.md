@@ -25,7 +25,7 @@ punto di partenza da misurare.
 | Parametri | Tutti i valori della simulazione in un solo modulo di configurazione (`configurazione.ts`) | Sono le manopole dell'esperimento. |
 | Aritmetica | I valori della simulazione sono a 32 bit: ogni operazione passa da `Math.fround` | È il comportamento di partenza della fase 2: passare a 64 bit cambia l'esito di ogni seme, ed è un cambio da misurare come gli altri. |
 | Tipi nel nucleo | Il nucleo e il runner girano in Node senza build: `tsconfig.simulazione.json` (niente DOM, `erasableSyntaxOnly`, `verbatimModuleSyntax`) | Node toglie i tipi da sé ma non accetta `enum` né import di tipi senza `type`, e `tsc` non lo segnala. |
-| Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | Il tetto difende la pagina, che con troppi animali si blocca. Oggi l'energia viene solo dai vegetali e nelle prove ai valori estremi i vivi sono arrivati a 2136. |
+| Fine della simulazione | Estinzione di entrambe le specie, o più di 5000 animali vivi («esplosione»), controllate dopo ogni passo. Stessa regola nel browser e nel runner (`esito.ts`) | In un'esplosione, ancora possibile con parametri estremi (consumi a zero e vegetali al massimo), la popolazione si moltiplica in pochi passi: senza un tetto la pagina si blocca. |
 | Campioni dei grafici | Uno al secondo simulato fino a 1200; poi se ne tiene uno su due e l'intervallo raddoppia | A disegno spento passano centinaia di secondi simulati al secondo: senza un limite memoria e costo dei grafici crescono sempre. |
 | Pubblicazione | Come gli altri giochi, sul sito `imaginesoftware.it` tramite `site-craft` | Da decidere ora che la fase 1 è finita. `Web/index.html` ha già canonical, og e JSON-LD verso il sito, come gli altri giochi: se non si pubblica, si tolgono. |
 
@@ -79,13 +79,15 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
 - **Non si corre sempre uguale**: giovani e vecchi perdono fino al 30% della velocità di corsa, e chi ha poca energia
   fino a un altro 30%. Lo sforzo pagato resta quello della velocità piena.
 - **La preda fugge quando il predatore è vicino**, entro il 30% della sua vista, anche se ha fame. Più lontano lo ignora.
-- **Mangia chi ha fame, e anche chi non ne ha** se un pasto intero non va sprecato. Una preda rende in proporzione alla
+- **Mangia chi ha fame, e anche chi non ne ha** se un pasto intero non va sprecato. Ai valori iniziali vale solo per gli
+  erbivori: un pasto di carne non ci sta finché il carnivoro non è affamato. Una preda rende in proporzione alla
   sua energia massima, non a quella che le resta: il corpo vale più della riserva. Chi muore attaccando non mangia.
 - **La nascita la pagano i genitori**, ciascuno metà del 45% della propria energia massima, e si riproduce solo chi dopo
   non avrebbe fame. L'intervallo di riproduzione riparte dall'età a cui è nato il figlio.
 - **Attaccare e difendersi costano** in proporzione al tratto.
-- **Ci si muove in ogni direzione.** Chi non ha altro da fare va verso il gruppo, e si riposa se i compagni gli chiudono la
-  strada; se è già a contatto o non vede nessuno, vaga: dritto, con una direzione nuova ogni tanto.
+- **Ci si muove in ogni direzione.** Chi non ha altro da fare, o ha fame e non vede cibo, va verso il gruppo
+  e si riposa se i compagni gli chiudono la strada; se è già a contatto o non vede nessuno, vaga: dritto, con una
+  direzione nuova ogni tanto.
 - **Ogni tratto viene da uno dei due genitori**, a caso, con una mutazione di ±2% del suo valore.
 - **I vegetali ricrescono di continuo**, 42 al secondo fino a 650.
 - **I fondatori hanno corpi diversi**: 25 carnivori più veloci (175 contro 100) e più forti (attacco 7 contro 5), che
@@ -101,7 +103,7 @@ Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100):
 | Caccia e riproduzione | 0 | 0 | 100 | 92 |
 
 Nelle altre 8 spariscono i carnivori. Nei 92 semi vivono in media 40 carnivori e 230 erbivori. Metà delle prede uccise è
-nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In 457 932 nascite nessun genitore è rimasto con la fame
+nel primo terzo di vita, il 23% nel secondo e il 26% nell'ultimo. In oltre 450 mila nascite nessun genitore è rimasto con la fame
 e nessuna energia è nata dal nulla.
 
 **Cosa viene selezionato** (medie dei 92 semi a 10 minuti): gli erbivori diventano più veloci del 19% in 54 generazioni;
@@ -152,7 +154,12 @@ restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 31.
 - [ ] **La vista è un raggio al quadrato**: `distanzaVista = 10000` è un raggio di 100 px, perché si
   confronta con `distanzaAlQuadrato`. Qui si decide l'unità del tratto.
 - [ ] **Le collisioni sfuggono**: la griglia ha celle da 1 px e il controllo guarda solo la cella di
-  destinazione, mentre gli animali misurano 6×6.
+  destinazione, mentre gli animali misurano 6×6. Due animali quasi sovrapposti possono anche bloccarsi a vicenda
+  andando verso lo stesso cibo: circa il 5% dei passi verso un vegetale, al massimo per 6,7 s (semi 1-6). E un
+  carnivoro oltre i 360 px/s, il doppio di oggi, può fermarsi accanto alla preda senza toccarla.
+- [ ] **Chi fugge non vede il bordo del mondo**: va dritto anche contro il muro, e dal 16 al 21% delle uccisioni avviene
+  lì (semi 201-212). Far scivolare la preda lungo il muro non basta (14-19%, stessa convivenza): serve che scelga la
+  direzione di fuga guardando lo spazio che ha.
 - [x] Ci si muoveva solo in diagonale.
 - [ ] **Unità miste**: l'età avanza di una quantità fissa per passo (`invecchia`) e il costo dell'attacco si paga a ogni
   passo a contatto, mentre consumi e velocità sono per secondo. Tutto in secondi, così i parametri hanno

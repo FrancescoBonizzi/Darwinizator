@@ -45,8 +45,8 @@ const PARAMETRI_FONDATORI: readonly (Campo & { readonly chiave: keyof Fondatori 
 // toccato il campo.
 //
 // I limiti tengono fuori ciò che manda in errore la simulazione; i valori estremi dentro i limiti possono comunque
-// farla estinguere in pochi passi. Restano fuori dal modulo le misure del mondo e degli esseri, la durata del passo e i
-// valori interni.
+// farla estinguere o esplodere in pochi passi. Restano fuori dal modulo le misure del mondo e degli esseri, la durata
+// del passo e i valori interni.
 const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
   {
     titolo: "Vegetali",
