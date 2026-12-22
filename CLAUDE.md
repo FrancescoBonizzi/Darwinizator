@@ -28,7 +28,7 @@ seguono il dominio: dieta, tratti, generazione, energia, durata della vita. Un'e
 
 ## Flusso di lavoro
 
-- Un branch per lavoro, PR verso `master`, merge squash. Conventional Commits in italiano con il
+- Un branch per lavoro, PR verso `main`, merge squash. Conventional Commits in italiano con il
   participio passato (`feat(simulazione): aggiunta la mutazione proporzionale al tratto`).
 - Il ramo principale ha un ruleset che vieta cancellazione e force push.
 - Le issue sono spente: il lavoro da fare sta in `ROADMAP.md`.
