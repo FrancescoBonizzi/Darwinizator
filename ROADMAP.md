@@ -143,7 +143,7 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
 - [ ] **Entro un'ora una specie quasi sempre si estingue**: in 8 semi su 9, 7 volte i carnivori. A 30 minuti succede in 2
   semi su 27. La causa non è ancora misurata.
 - [x] L'intervallo di riproduzione non costava. Partendo da 0,3, con la mutazione al 4%, ora in 10 minuti risale del 6%
-  (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1-2% in 10 minuti, il 3% in 30.
+  (12 semi); senza il costo restava lì. Dai valori iniziali scende ancora di poco: l'1-2% in 10 minuti, il 6-9% in 30.
 - [x] **La soglia della fame resta senza un costo suo**, per scelta: è un comportamento, non una parte del corpo da
   mantenere. Partendo da 50 scende del 2% in 10 minuti; partendo da 15 o da 5, con la mutazione al 4%, resta ferma.
   Provati e scartati: figli più deboli da genitori magri (nessun effetto), combattimento più debole a digiuno (carnivori
