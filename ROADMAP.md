@@ -76,7 +76,8 @@ Questi sono i difetti trovati; ognuno si corregge con una misura prima e una dop
   a riserva (energia massima), attacco e difesa.
 - **Due andature**: di corsa per inseguire la preda e per fuggire, al 40% della velocità per tutto il resto. Camminare
   costa 1 al secondo in proporzione alla velocità, correre 8 col quadrato della velocità.
-- **La nascita la pagano i genitori**, metà ciascuno.
+- **La nascita la pagano i genitori**, metà ciascuno. L'intervallo di riproduzione riparte dall'età a cui è nato il
+  figlio: chi resta a lungo senza partner non recupera le nascite perse.
 - **Ogni tratto viene da uno dei due genitori**, a caso, con una mutazione di ±2% del suo valore.
 - **La resa di un pasto è del cibo**, non un tratto. Ogni preda si mangia una volta sola: prima la mangiava di nuovo ogni
   carnivoro a contatto nello stesso passo, ed era il 40% dei pasti.
@@ -87,12 +88,13 @@ Misura su 100 semi da 10 minuti (`npm run simulazioni`, semi 1-100), prima (`a8b
 | | Estinte | Esplose | Fino in fondo | Di cui con entrambe le specie |
 | --- | --- | --- | --- | --- |
 | Prima | 59 (mediana 153 s) | 39 (mediana 322 s) | 2 | 0 |
-| Dopo | 28 (mediana 438 s) | 0 | 72 | 38 |
+| Dopo | 27 (mediana 491 s) | 0 | 73 | 39 |
 
 Ai valori iniziali le specie prendono strade diverse senza una regola che lo imponga (semi 201-280): gli erbivori
-diventano più veloci (+8%), i carnivori più lenti (−5%), più forti (attacco +8%) e con più riserva (+9%).
+diventano più veloci (+7%), i carnivori un po' più lenti (−3%), più forti (attacco +8%) e con più riserva (+7%).
 
-**Cosa hanno detto le prove** (22 dicembre 2026, semi 201-240 salvo dove indicato):
+**Cosa hanno detto le prove** (22 dicembre 2026). Vengono dal prototipo, prima di togliere pasti ripetuti e nascite
+arretrate: valgono come direzione, i numeri del modello di oggi sono quelli della tabella.
 
 - L'esplosione veniva dall'energia creata alle nascite: facendola pagare spariva da sola, un limite ai tratti non bastava.
 - Passo e corsa danno la specializzazione, non più convivenza: rispetto agli stessi parametri senza andature la
@@ -106,13 +108,13 @@ diventano più veloci (+8%), i carnivori più lenti (−5%), più forti (attacco
 **Caccia e riproduzione**, da fare insieme:
 
 - [ ] **L'erbivoro affamato non fugge** e i carnivori vivono di quello, perciò a loro correre serve a poco. Se fugge
-  anche lui, i carnivori spariscono in circa 110 s: non basta farli partire più veloci (fino a 150) né bloccare la preda
-  durante l'attacco. Nei primi 100 s nascono più carnivori (775) dei pasti che fanno (333, ripetuti compresi): si
-  riproducono consumando la riserva iniziale, poi muoiono di fame.
-- [ ] **Un genitore che non può pagare la nascita muore**, e ciò che manca nasce dal nulla: succede in circa un terzo
-  delle nascite e vale il 10% dell'energia dei nati. Con parametri estremi (mutazione al 50%) basta a far esplodere la
-  popolazione. Far riprodurre solo chi può pagare, senza ritarare il resto, porta le simulazioni con entrambe le specie
-  da 18 a 9 su 40; dare al figlio solo l'energia versata davvero le porta da 33 a 18 su 80.
+  anche lui, i carnivori spariscono in circa 110 s (mediana, semi 201-240); nel prototipo non bastava farli partire più
+  veloci (fino a 150) né bloccare la preda durante l'attacco. Lì nei primi 100 s nascevano più carnivori (775) dei pasti
+  che facevano (333, ripetuti compresi): si riproducono consumando la riserva iniziale, poi muoiono di fame.
+- [ ] **Un genitore che non può pagare la nascita muore**, e ciò che manca nasce dal nulla: succede nel 27% delle nascite
+  e vale l'8% dell'energia dei nati (semi 201-240). Con parametri estremi (mutazione al 50%) la popolazione esplode
+  ancora. Far riprodurre solo chi può pagare, senza ritarare il resto, riduce le estinzioni da 7 a 4 su 40 ma porta le
+  simulazioni con entrambe le specie da 19 a 11.
 - [ ] **Vista, durata della vita, intervallo di riproduzione e soglia della fame non costano**, e il costo di un attacco
   non dipende dalla forza.
 - [ ] **Chi muore attaccando ma uccide la preda la mangia e sopravvive** (25 volte su 233 764 attacchi).
@@ -123,6 +125,7 @@ diventano più veloci (+8%), i carnivori più lenti (−5%), più forti (attacco
 - [x] I tratti potevano scendere sotto zero.
 - [x] Attacco, difesa, riserva e velocità non costavano.
 - [x] La mutazione era ±1 su tratti di scala molto diversa.
+- [x] Le nascite arretrate si facevano una dopo l'altra, e pagandole i genitori morivano.
 - [x] Il figlio ereditava la media dei genitori, che dimezza la varianza a ogni nascita.
 
 **Comportamento**
