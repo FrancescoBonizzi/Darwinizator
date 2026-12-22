@@ -1,6 +1,6 @@
 # Darwinizator
 
-![Una simulazione: il mondo a sinistra, popolazione e tratti di un animale a destra](assets/darwinizator.gif)
+![Una simulazione: il mondo a sinistra, popolazione, tratti di un animale e legenda a destra](assets/darwinizator.gif)
 
 Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (rossi) e vegetali (verdi) in un mondo
 2D. Il figlio eredita ogni tratto (velocità, vista, attacco, difesa, energia…) da uno dei genitori, con una mutazione.
@@ -34,8 +34,6 @@ Le due specie convivono per 30 minuti simulati in 40 simulazioni su 51; entro un
 | --- | --- |
 | ![Grafici di animali vivi e tratti nel tempo, per carnivori ed erbivori](assets/grafici.png) | ![Modulo con seme, parametri del mondo e fondatori delle due specie](assets/parametri.png) |
 
-Il modello nei dettagli, le misure e cosa manca stanno in [`ROADMAP.md`](ROADMAP.md).
-
 ## Provarlo
 
 Serve Node 26 o successivo.
@@ -46,6 +44,10 @@ npm install
 npm run dev            # la simulazione nel browser
 npm run simulazioni -- --help   # simulazioni senza grafica, con le statistiche dei tratti
 ```
+
+## In futuro
+
+Proverò ad aggiungere alla simulazione nuovi tratti ereditari.
 
 ## Contribuire
 
