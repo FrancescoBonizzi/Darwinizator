@@ -25,6 +25,8 @@ export async function apriSimulazione(contenitore: HTMLElement): Promise<void> {
 
   const nuova = new Application();
   try {
+    // Prima di aspettare Pixi, o riempiendosi sposterebbe in basso ciò che ha sotto.
+    riempiLegenda(trova(contenitore, "#legenda"));
     // Lancia senza WebGL né WebGPU (accelerazione hardware spenta).
     await nuova.init({
       width: CONFIGURAZIONE_INIZIALE.larghezzaMondo,
@@ -51,7 +53,6 @@ export async function apriSimulazione(contenitore: HTMLElement): Promise<void> {
   osservatoreMisure.observe(mondo);
   adattaRisoluzione(mondo);
   try {
-    riempiLegenda(trova(contenitore, "#legenda"));
     schermata = new SchermataSimulazione(app, contenitore);
   } catch (errore) {
     console.error(errore);
@@ -115,6 +116,16 @@ const PAGINA = `
     </section>
 
     <div class="colonna-pannello">
+      <div class="affiancati">
+        <section class="riquadro">
+          <h2>Popolazione</h2>
+          <table id="contatori" class="contatori"></table>
+        </section>
+        <section class="riquadro">
+          <h2>Animale</h2>
+          <div id="scheda" class="scheda"></div>
+        </section>
+      </div>
       <section class="riquadro">
         <h2>Cosa guardare</h2>
         <p>
@@ -122,7 +133,7 @@ const PAGINA = `
           tratti utili si diffondono. Dopo venti minuti simulati (a ×16 poco più di un minuto vero) gli erbivori vedono
           più lontano: si legge nei grafici.
         </p>
-        <ul id="legenda" class="legenda" aria-label="Legenda"></ul>
+        <ul id="legenda" class="legenda" role="list" aria-label="Legenda"></ul>
       </section>
       <form id="avvio" class="riquadro">
         <h2>Nuova simulazione</h2>
@@ -141,16 +152,6 @@ const PAGINA = `
           <button type="button" id="ripristina" class="comando">Ripristina i valori iniziali</button>
         </details>
       </form>
-      <div class="affiancati">
-        <section class="riquadro">
-          <h2>Popolazione</h2>
-          <table id="contatori" class="contatori"></table>
-        </section>
-        <section class="riquadro">
-          <h2>Animale</h2>
-          <div id="scheda" class="scheda"></div>
-        </section>
-      </div>
       <section class="riquadro">
         <h2>Nel tempo</h2>
         <p class="nota">Per ogni tratto, la media dei vivi e la fascia di una deviazione standard sopra e sotto.</p>

@@ -179,5 +179,5 @@ carnivori restavano incastrati fra loro: liberandoli cadeva da 25 a 11 semi su 3
   e gli erbivori gocce, girati dove vanno; le femmine hanno la tinta chiara della specie; chi ha fame ingrigisce, e non
   diventa più trasparente; chi corre lascia una scia; un lampo segna le prede mangiate. Le nascite non hanno un segno: sono
   sette od otto al secondo. Provati e scartati: cerchi col muso, solo contorno per chi ha fame.
-- [x] Riquadro «Cosa guardare» accanto al mondo: cosa succede ai tratti, e la legenda con le stesse figure del mondo. A 20
-  minuti gli erbivori vedono più lontano di almeno l'8% in 24 semi su 24 (700-723).
+- [x] Riquadro «Cosa guardare» accanto al mondo: cosa succede ai tratti, e la legenda. A 20 minuti gli erbivori
+  vedono più lontano in 51 semi su 51 (501-527 e 700-723), di almeno il 4,9%.

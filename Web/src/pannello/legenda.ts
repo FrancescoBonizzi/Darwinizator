@@ -30,12 +30,13 @@ const VOCI: readonly { testo: string; disegni: readonly ((penna: CanvasRendering
   { testo: "Vegetale", disegni: [disegnaVegetale] },
 ];
 
-/** Riempie l'elenco con le stesse figure del mondo. */
+/** Animali e uccisione sono le figure del mondo; scia e vegetale sono ridisegnati, più corta l'una e più grande l'altro. */
 export function riempiLegenda(elenco: HTMLElement): void {
   elenco.replaceChildren(
     ...VOCI.map(({ testo, disegni }) => {
       const voce = crea("li");
       const figure = crea("span", "legenda-figure");
+      figure.ariaHidden = "true";
       figure.append(...disegni.map(creaCanvas));
       voce.append(figure, testo);
       return voce;

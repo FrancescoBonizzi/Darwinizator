@@ -362,6 +362,8 @@ legend {
 /* Contatori e scheda. */
 .contatori {
   width: 100%;
+  /* L'altezza con le sue righe (RIGHE in Contatori.ts), così la pagina non salta quando arrivano. */
+  height: 161px;
   border-collapse: collapse;
 }
 
