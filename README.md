@@ -3,15 +3,35 @@
 ![Una simulazione: il mondo a sinistra, popolazione e tratti di un animale a destra](assets/darwinizator.gif)
 
 Darwinizator è un simulatore di selezione naturale: erbivori (blu), carnivori (rossi) e vegetali (verdi) in un mondo
-2D. Ogni animale cerca cibo, sta in gruppo con la sua specie, si riproduce quando ha energia da dare al figlio e muore
-di fame, di vecchiaia o sbranato; gli erbivori fuggono dai predatori vicini. Vivere, correre e fare figli costa
-energia, con le stesse leggi per tutti; giovani, vecchi e denutriti corrono meno. Il figlio eredita ogni tratto
-(velocità, vista, attacco, difesa, energia…) da uno dei genitori, con una mutazione. L'obiettivo è vedere quali tratti
-si affermano col passare delle generazioni.
+2D. Il figlio eredita ogni tratto (velocità, vista, attacco, difesa, energia…) da uno dei genitori, con una mutazione.
+L'obiettivo è vedere quali tratti si affermano col passare delle generazioni.
 
-Gira nel browser: si sceglie un seme, si accelera fino a ×16 o si spegne il disegno, si clicca un animale per
-vederne tratti e genitori, e i grafici mostrano come cambia ogni tratto nel tempo. Lo stesso seme con gli stessi
-parametri ripete la stessa simulazione. Cosa è fatto e cosa manca sta in [`ROADMAP.md`](ROADMAP.md).
+## Come funziona
+
+Le regole sono le stesse per tutti e descrivono come funziona un corpo, senza imporre il risultato:
+
+- **Tutto costa energia**: vivere, camminare, correre, lottare e fare figli. Più un corpo è dotato, più consuma.
+- **Si corre solo per cacciare e per fuggire**, e giovani, vecchi e denutriti corrono meno.
+- **Gli erbivori fuggono** dai predatori vicini, verso dove hanno più spazio.
+- **Si sta in gruppo** dietro al più anziano in vista, e ci si riproduce col partner più vicino.
+- **Si muore** di fame, di vecchiaia o sbranati.
+
+Le due specie convivono per 30 minuti simulati in 25 simulazioni su 27; entro un'ora una quasi sempre si estingue. Nei
+30 minuti gli erbivori arrivano a vedere più lontano del 27% e a correre più veloci del 18%.
+
+## Cosa si può fare
+
+- Scegliere un seme: con gli stessi parametri ripete la stessa simulazione.
+- Cambiare i parametri iniziali: vegetali, consumi, caccia, mutazione e fondatori.
+- Accelerare fino a ×16, o spegnere il disegno per andare ancora più veloci.
+- Cliccare un animale per vederne tratti e genitori.
+- Seguire nei grafici come cambia ogni tratto.
+
+| I tratti in 30 minuti simulati (seme 504) | I parametri iniziali |
+| --- | --- |
+| ![Grafici di animali vivi e tratti nel tempo, per carnivori ed erbivori](assets/grafici.png) | ![Modulo con seme, parametri del mondo e fondatori delle due specie](assets/parametri.png) |
+
+Il modello nei dettagli, le misure e cosa manca stanno in [`ROADMAP.md`](ROADMAP.md).
 
 ## Provarlo
 
