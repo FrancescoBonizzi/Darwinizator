@@ -61,8 +61,8 @@ export class Generatore {
       Math.trunc(madre.massa.posX),
       Math.trunc(madre.massa.posY),
     );
-    figlio.padre = padre;
-    figlio.madre = madre;
+    figlio.nomePadre = padre.nome;
+    figlio.nomeMadre = madre.nome;
     figlio.generazione = Math.max(padre.generazione, madre.generazione) + 1;
     this.evoluzione.ereditaTratti(padre, madre, figlio);
     figlio.energia = Math.min(figlio.energiaMassima, energia);
@@ -79,8 +79,8 @@ export class Generatore {
       dieta,
       sesso,
       colore: sesso === "maschio" ? coloreMaschio : coloreFemmina,
-      padre: null,
-      madre: null,
+      nomePadre: null,
+      nomeMadre: null,
       generazione: 1,
       eta: 0,
       energia: f(tratti.energiaMassima),
@@ -90,7 +90,7 @@ export class Generatore {
       massa: new Massa(x, y, latoAnimale, latoAnimale),
       durataVita: f(tratti.durataVita),
       velocita: f(tratti.velocita),
-      distanzaVista: f(tratti.distanzaVista),
+      raggioVista: f(tratti.raggioVista),
       attacco: f(tratti.attacco),
       difesa: f(tratti.difesa),
       intervalloRiproduzione: f(tratti.intervalloRiproduzione),

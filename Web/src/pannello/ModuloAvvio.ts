@@ -32,7 +32,7 @@ const PARAMETRI_FONDATORI: readonly (Campo & { readonly chiave: keyof Fondatori 
   { chiave: "quanti", etichetta: "Quanti", minimo: 1, massimo: 500, intero: true },
   { chiave: "durataVita", ...DESCRIZIONE_TRATTI.durataVita, minimo: 1, massimo: 1000 },
   { chiave: "velocita", ...DESCRIZIONE_TRATTI.velocita, minimo: 0, massimo: 1000 },
-  { chiave: "distanzaVista", ...DESCRIZIONE_TRATTI.distanzaVista, minimo: 0, massimo: 500_000 },
+  { chiave: "raggioVista", ...DESCRIZIONE_TRATTI.raggioVista, minimo: 0, massimo: 1000 },
   { chiave: "attacco", ...DESCRIZIONE_TRATTI.attacco, minimo: 0, massimo: 100 },
   { chiave: "difesa", ...DESCRIZIONE_TRATTI.difesa, minimo: 0, massimo: 100 },
   { chiave: "intervalloRiproduzione", ...DESCRIZIONE_TRATTI.intervalloRiproduzione, minimo: 1, massimo: 1000 },
@@ -40,10 +40,6 @@ const PARAMETRI_FONDATORI: readonly (Campo & { readonly chiave: keyof Fondatori 
   { chiave: "sogliaFame", ...DESCRIZIONE_TRATTI.sogliaFame, minimo: 0, massimo: 1000 },
 ];
 
-// NOTE: i valori si mostrano come stanno nella configurazione, senza convertire l'età in secondi: il passo non è un
-// numero tondo di secondi, e rileggere un valore arrotondato cambierebbe l'esito del seme senza che nessuno abbia
-// toccato il campo.
-//
 // I limiti tengono fuori ciò che manda in errore la simulazione; i valori estremi dentro i limiti possono comunque
 // farla estinguere o esplodere in pochi passi. Restano fuori dal modulo le misure del mondo e degli esseri, la durata
 // del passo e i valori interni.
@@ -60,7 +56,6 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
     parametri: [
       // Oltre il 100% un tratto potrebbe scendere sotto zero.
       { chiave: "ampiezzaMutazione", etichetta: "Mutazione", unita: "± %", minimo: 0, massimo: 50, ...PERCENTUALE },
-      { chiave: "invecchiamentoPerPasso", etichetta: "Invecchiamento", unita: "a passo", minimo: 0.001, massimo: 1 },
       {
         chiave: "dadoCombattimentoMaxEscluso",
         etichetta: "Facce del dado di combattimento",
@@ -80,15 +75,7 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
       { chiave: "consumoBase", etichetta: "Consumo di base", unita: "al s", minimo: 0, massimo: 100 },
       { chiave: "consumoCamminando", etichetta: "Consumo camminando", unita: "al s", minimo: 0, massimo: 100 },
       { chiave: "consumoCorrendo", etichetta: "Consumo correndo", unita: "al s", minimo: 0, massimo: 100 },
-      {
-        chiave: "quotaVelocitaCamminando",
-        etichetta: "Velocità camminando",
-        unita: "% della corsa",
-        minimo: 0,
-        massimo: 100,
-        ...PERCENTUALE,
-      },
-      { chiave: "costoEnergeticoAttacco", etichetta: "Costo dell'attacco", minimo: 0, massimo: 100 },
+      { chiave: "velocitaCamminando", etichetta: "Velocità camminando", unita: "px/s", minimo: 0, massimo: 1000 },
       {
         chiave: "quotaEnergiaNascita",
         etichetta: "Energia data a un figlio",
@@ -126,6 +113,8 @@ const GRUPPI: readonly { titolo: string; parametri: readonly Parametro[] }[] = [
         massimo: 100,
         ...PERCENTUALE,
       },
+      { chiave: "consumoLotta", etichetta: "Consumo lottando", unita: "al s", minimo: 0, massimo: 1000 },
+      { chiave: "dannoLotta", etichetta: "Danno per punto di vantaggio", unita: "al s", minimo: 0, massimo: 1000 },
       { chiave: "intervalloCambioDirezione", etichetta: "Cambio di direzione", unita: "s", minimo: 0.1, massimo: 600 },
     ],
   },

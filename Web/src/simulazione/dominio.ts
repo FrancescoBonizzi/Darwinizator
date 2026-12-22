@@ -47,13 +47,15 @@ export interface ConMassa {
 
 /** I tratti ereditari: il figlio li riceve dai genitori con una mutazione (vedi evoluzione.ts). */
 export interface Tratti {
+  /** In secondi, come l'età. */
   durataVita: number;
   /** Di corsa, in px/s, nel pieno delle forze. */
   velocita: number;
-  /** NOTE: è un raggio al quadrato (10000 = 100 px), perché si confronta con distanzaAlQuadrato. */
-  distanzaVista: number;
+  /** In px. */
+  raggioVista: number;
   attacco: number;
   difesa: number;
+  /** Secondi fra un figlio e l'altro. */
   intervalloRiproduzione: number;
   energiaMassima: number;
   sogliaFame: number;
@@ -64,10 +66,12 @@ export interface Animale extends ConMassa, Tratti {
   readonly dieta: Dieta;
   readonly sesso: Sesso;
   readonly colore: string;
-  padre: Animale | null;
-  madre: Animale | null;
+  /** I nomi e non gli animali: un rimando terrebbe in memoria tutti gli antenati. Null per i fondatori. */
+  nomePadre: string | null;
+  nomeMadre: string | null;
   /** Numero della generazione: 1 per i fondatori, poi il massimo dei genitori più uno. */
   generazione: number;
+  /** In secondi. */
   eta: number;
   energia: number;
   prossimaEtaRiproduzione: number;

@@ -4,7 +4,7 @@ import type { Simulazione } from "./simulazione.ts";
 export const NOMI_TRATTI: readonly (keyof Tratti)[] = [
   "durataVita",
   "velocita",
-  "distanzaVista",
+  "raggioVista",
   "attacco",
   "difesa",
   "intervalloRiproduzione",
