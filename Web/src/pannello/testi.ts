@@ -5,15 +5,13 @@ interface DescrizioneTratto {
   readonly unita: string;
 }
 
-// NOTE: i valori si mostrano come stanno nel nucleo. Durata della vita e intervallo di riproduzione hanno l'unità
-// dell'età (0,01 per passo, non secondi) e la vista è un raggio al quadrato: le unità si rivedono con la fase 2.
 export const DESCRIZIONE_TRATTI: Record<keyof Tratti, DescrizioneTratto> = {
-  durataVita: { etichetta: "Durata della vita", unita: "" },
+  durataVita: { etichetta: "Durata della vita", unita: "s" },
   velocita: { etichetta: "Velocità", unita: "px/s" },
-  distanzaVista: { etichetta: "Vista al quadrato", unita: "px²" },
+  raggioVista: { etichetta: "Vista", unita: "px" },
   attacco: { etichetta: "Attacco", unita: "" },
   difesa: { etichetta: "Difesa", unita: "" },
-  intervalloRiproduzione: { etichetta: "Intervallo di riproduzione", unita: "" },
+  intervalloRiproduzione: { etichetta: "Intervallo di riproduzione", unita: "s" },
   energiaMassima: { etichetta: "Energia massima", unita: "" },
   sogliaFame: { etichetta: "Soglia della fame", unita: "" },
 };

@@ -1,4 +1,4 @@
-import { haFame, type Animale } from "../simulazione/dominio.ts";
+import { haFame, type Animale, type Dieta } from "../simulazione/dominio.ts";
 import type { Simulazione } from "../simulazione/simulazione.ts";
 import { NOMI_TRATTI } from "../simulazione/statistiche.ts";
 import { crea, scrivi } from "./dom.ts";
@@ -37,7 +37,7 @@ export class SchedaAnimale {
     this.voce("Dieta", NOME_SPECIE[animale.dieta].singolare);
     this.voce("Sesso", animale.sesso === "maschio" ? "Maschio" : "Femmina");
     this.voce("Generazione", numero(animale.generazione));
-    this.voce("Età", numero(animale.eta, 1));
+    this.voce("Età", conUnita(numero(animale.eta, 1), "s"));
     const fame = inVita && haFame(animale) ? " · affamato" : "";
     // Un animale mangiato resta con energia negativa: è un segnale interno, non un valore da mostrare.
     this.voce("Energia", `${numero(Math.max(0, animale.energia), 1)} su ${numero(animale.energiaMassima, 1)}${fame}`);
@@ -45,8 +45,8 @@ export class SchedaAnimale {
       const { etichetta, unita } = DESCRIZIONE_TRATTI[nome];
       this.voce(etichetta, conUnita(numero(animale[nome], 1), unita));
     }
-    this.genitore("Padre", animale.padre, simulazione);
-    this.genitore("Madre", animale.madre, simulazione);
+    this.genitore("Padre", animale.nomePadre, animale.dieta, simulazione);
+    this.genitore("Madre", animale.nomeMadre, animale.dieta, simulazione);
   }
 
   private mostraInvito(): void {
@@ -77,19 +77,20 @@ export class SchedaAnimale {
     scrivi(this.voci.get(etichetta)!, testo);
   }
 
-  private genitore(etichetta: string, genitore: Animale | null, simulazione: Simulazione): void {
+  private genitore(etichetta: string, nome: string | null, dieta: Dieta, simulazione: Simulazione): void {
     const valore = this.voci.get(etichetta)!;
-    if (genitore === null) {
+    if (nome === null) {
       scrivi(valore, "nessuno, è un fondatore");
       return;
     }
-    if (!vivo(simulazione, genitore)) {
-      scrivi(valore, `${genitore.nome} · morto`);
+    const genitore = simulazione.specie(dieta).find((altro) => altro.nome === nome);
+    if (genitore === undefined) {
+      scrivi(valore, `${nome} · morto`);
       return;
     }
     // Il pulsante si crea una volta: ricrearlo a ogni aggiornamento perderebbe il fuoco e i clic a metà.
     if (valore.firstElementChild !== null) return;
-    const pulsante = crea("button", "collegamento", genitore.nome);
+    const pulsante = crea("button", "collegamento", nome);
     pulsante.type = "button";
     pulsante.addEventListener("click", () => this.alGenitoreScelto(genitore));
     valore.replaceChildren(pulsante);

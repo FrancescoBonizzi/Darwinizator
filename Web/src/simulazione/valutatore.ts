@@ -3,31 +3,43 @@ import { CORPO_DI_RIFERIMENTO, PESI_CONSUMO_BASE, type Configurazione } from "./
 import { f, type Animale, type ConMassa, type Dieta, type Vegetale, Massa } from "./dominio.ts";
 import type { Generatore } from "./generatore.ts";
 
-/** Si corre per inseguire la preda e per fuggire, anche quando la via di fuga è occupata e ci si muove verso altri. */
+/** Si corre per inseguire la preda e per fuggire, si cammina per tutto il resto. */
 export type Andatura = "fermo" | "camminando" | "correndo";
 
-// Le regole di un singolo animale, difetti compresi (ROADMAP.md, fase 2):
-// - fra gli alleati si sceglie il primo della lista entro il raggio, non il più vicino;
-// - la griglia ha celle da 1 px e si controlla solo la cella di destinazione.
+const MEZZO_ANGOLO_RETTO = f(Math.SQRT1_2);
+/**
+ * Di quanto si può deviare, come [coseno, seno]: dritto, di 45° e di 90° da una parte e dall'altra.
+ * WARNING: costanti e non Math.sin e Math.cos, che possono differire fra un motore JavaScript e l'altro.
+ */
+const DEVIAZIONI: readonly (readonly [number, number])[] = [
+  [1, 0],
+  [MEZZO_ANGOLO_RETTO, MEZZO_ANGOLO_RETTO],
+  [MEZZO_ANGOLO_RETTO, -MEZZO_ANGOLO_RETTO],
+  [0, 1],
+  [0, -1],
+];
+
+/** Le regole di un singolo animale. */
 export class Valutatore {
   private readonly config: Configurazione;
   private readonly casualita: Casualita;
   private readonly generatore: Generatore;
   private readonly popolazione: Map<Dieta, Animale[]>;
   private readonly vegetali: Vegetale[];
-  /** Animali per cella intera (x * altezza + y) del loro angolo in alto a sinistra. */
+  /** Animali per cella del loro angolo in alto a sinistra. Le celle sono larghe quanto un animale. */
   private readonly griglia: Animale[][];
+  private readonly righeGriglia: number;
   private readonly consumoBase: number;
   private readonly consumoCamminando: number;
   private readonly consumoCorrendo: number;
-  private readonly quotaVelocitaCamminando: number;
-  private readonly costoAttacco: number;
+  private readonly velocitaCamminando: number;
+  private readonly consumoLotta: number;
+  private readonly dannoLotta: number;
   private readonly caloCorsaEta: number;
   private readonly caloCorsaDigiuno: number;
-  private readonly quotaVistaFugaAlQuadrato: number;
+  private readonly quotaVistaFuga: number;
   /** Metà ciascuno. */
   private readonly quotaNascitaPerGenitore: number;
-  private readonly invecchiamento: number;
   private readonly tolleranza: number;
 
   constructor(
@@ -45,22 +57,24 @@ export class Valutatore {
     this.consumoBase = f(config.consumoBase);
     this.consumoCamminando = f(config.consumoCamminando);
     this.consumoCorrendo = f(config.consumoCorrendo);
-    this.quotaVelocitaCamminando = f(config.quotaVelocitaCamminando);
-    this.costoAttacco = f(config.costoEnergeticoAttacco);
+    this.velocitaCamminando = f(config.velocitaCamminando);
+    this.consumoLotta = f(config.consumoLotta);
+    this.dannoLotta = f(config.dannoLotta);
     this.caloCorsaEta = f(config.caloCorsaEta);
     this.caloCorsaDigiuno = f(config.caloCorsaDigiuno);
-    this.quotaVistaFugaAlQuadrato = f(f(config.quotaVistaFuga) * f(config.quotaVistaFuga));
+    this.quotaVistaFuga = f(config.quotaVistaFuga);
     this.quotaNascitaPerGenitore = f(f(config.quotaEnergiaNascita) / 2);
-    this.invecchiamento = f(config.invecchiamentoPerPasso);
     this.tolleranza = f(config.tolleranzaCollisione);
 
-    this.griglia = Array.from({ length: config.larghezzaMondo * config.altezzaMondo }, () => []);
+    const colonne = Math.ceil(config.larghezzaMondo / config.latoAnimale);
+    this.righeGriglia = Math.ceil(config.altezzaMondo / config.latoAnimale);
+    this.griglia = Array.from({ length: colonne * this.righeGriglia }, () => []);
     for (const animali of popolazione.values()) {
-      for (const animale of animali) this.cella(animale.massa.posX, animale.massa.posY).push(animale);
+      for (const animale of animali) this.cellaDi(animale).push(animale);
     }
   }
 
-  /** NOTE: il quadrato della distanza fra gli angoli in alto a sinistra; `distanzaVista` è già al quadrato. */
+  /** Fra gli angoli in alto a sinistra. */
   distanzaAlQuadrato(a: ConMassa, b: ConMassa): number {
     const dx = f(a.massa.posX - b.massa.posX);
     const dy = f(a.massa.posY - b.massa.posY);
@@ -76,8 +90,8 @@ export class Valutatore {
   predatoreDaFuggire(animale: Animale): Animale | null {
     const predatore = this.nemicoPiuVicino(animale);
     if (predatore === null) return null;
-    const allarme = f(animale.distanzaVista * this.quotaVistaFugaAlQuadrato);
-    return this.distanzaAlQuadrato(predatore, animale) <= allarme ? predatore : null;
+    const allarme = f(animale.raggioVista * this.quotaVistaFuga);
+    return this.distanzaAlQuadrato(predatore, animale) <= f(allarme * allarme) ? predatore : null;
   }
 
   vegetalePiuVicino(animale: Animale): Vegetale | null {
@@ -94,7 +108,7 @@ export class Valutatore {
     daScartare: (candidato: T) => boolean,
   ): T | null {
     let trovato: T | null = null;
-    let minima = animale.distanzaVista;
+    let minima = f(animale.raggioVista * animale.raggioVista);
     for (const candidato of candidati) {
       const distanza = this.distanzaAlQuadrato(candidato, animale);
       if (distanza > minima || daScartare(candidato)) continue;
@@ -104,32 +118,77 @@ export class Valutatore {
     return trovato;
   }
 
-  /** Senza `perRiprodursi`, il primo alleato in vista; con, il primo di sesso opposto pronto a riprodursi. */
-  primoAlleatoInVista(animale: Animale, perRiprodursi: boolean): Animale | null {
+  /** Il più vicino di sesso opposto e pronto a riprodursi. */
+  partnerPiuVicino(animale: Animale): Animale | null {
+    const compagni = this.popolazione.get(animale.dieta) ?? [];
+    return this.piuVicino(
+      animale,
+      compagni,
+      (altro) => altro.sesso === animale.sesso || this.morto(altro) || !this.prontoARiprodursi(altro),
+    );
+  }
+
+  /** Il compagno più anziano in vista, che il gruppo segue. NOTE: la lista è in ordine di nascita. */
+  capogruppo(animale: Animale): Animale | null {
+    const vista = f(animale.raggioVista * animale.raggioVista);
     for (const altro of this.popolazione.get(animale.dieta) ?? []) {
       if (altro === animale || this.morto(altro)) continue;
-      if (perRiprodursi && altro.sesso === animale.sesso) continue;
-      if (perRiprodursi && !this.prontoARiprodursi(altro)) continue;
-      if (this.distanzaAlQuadrato(animale, altro) <= animale.distanzaVista) return altro;
+      if (this.distanzaAlQuadrato(animale, altro) <= vista) return altro;
     }
     return null;
   }
 
-  /** Verso il bersaglio, senza superarlo. */
-  avvicina(chi: Animale, verso: ConMassa, andatura: Andatura, durataPassoS: number): boolean {
-    const passo = this.spostamento(chi, andatura, durataPassoS);
-    const dx = f(verso.massa.posX - chi.massa.posX);
-    const dy = f(verso.massa.posY - chi.massa.posY);
-    const distanza = this.volgi(chi, dx, dy);
-    if (distanza === 0) return false;
-    if (distanza <= passo) return this.sposta(chi, dx, dy);
-    return this.avanza(chi, passo);
+  /** Verso il bersaglio, girando intorno a chi sta in mezzo. */
+  avvicina(chi: Animale, verso: Animale | Vegetale, andatura: Andatura, durataPassoS: number): void {
+    const passo = this.passoVerso(chi, verso, andatura, durataPassoS);
+    if (passo === 0) return;
+    const x = chi.direzioneX;
+    const y = chi.direzioneY;
+    for (const deviazione of DEVIAZIONI) {
+      this.devia(chi, x, y, deviazione);
+      if (this.avanza(chi, passo)) return;
+    }
   }
 
-  /** Dalla parte opposta; chi è nello stesso punto del predatore prosegue nella sua direzione. */
+  /** Verso un compagno, senza girare intorno agli altri: restituisce false se gli chiudono la strada. */
+  raggiungiGruppo(chi: Animale, compagno: Animale, durataPassoS: number): boolean {
+    return this.avanza(chi, this.passoVerso(chi, compagno, "camminando", durataPassoS));
+  }
+
+  /**
+   * Volge l'animale verso il bersaglio e restituisce quanto avanza: si ferma sul vegetale e accanto a un altro animale,
+   * dove i corpi si toccano ma non si sovrappongono.
+   */
+  private passoVerso(chi: Animale, verso: Animale | Vegetale, andatura: Andatura, durataPassoS: number): number {
+    const distanza = this.volgi(chi, f(verso.massa.posX - chi.massa.posX), f(verso.massa.posY - chi.massa.posY));
+    const accanto = "dieta" in verso ? f(chi.massa.larghezza - this.tolleranza) : 0;
+    return Math.max(0, Math.min(this.spostamento(chi, andatura, durataPassoS), f(distanza - accanto)));
+  }
+
+  /**
+   * Di corsa, dove fra un secondo sarebbe più lontano dal predatore: di solito dritto dalla parte opposta, di lato
+   * quando davanti c'è il bordo del mondo. Restituisce false se ogni strada è occupata.
+   */
   fuggi(chi: Animale, da: Animale, durataPassoS: number): boolean {
     this.volgi(chi, f(chi.massa.posX - da.massa.posX), f(chi.massa.posY - da.massa.posY));
-    return this.avanza(chi, this.spostamento(chi, "correndo", durataPassoS));
+    const x = chi.direzioneX;
+    const y = chi.direzioneY;
+    const passo = this.spostamento(chi, "correndo", durataPassoS);
+    const vie = DEVIAZIONI.map((deviazione) => {
+      this.devia(chi, x, y, deviazione);
+      const arrivoX = this.dentroX(chi, f(chi.direzioneX * chi.velocita));
+      const arrivoY = this.dentroY(chi, f(chi.direzioneY * chi.velocita));
+      const dx = f(arrivoX - da.massa.posX);
+      const dy = f(arrivoY - da.massa.posY);
+      return { deviazione, lontananza: f(f(dx * dx) + f(dy * dy)) };
+    });
+    // A pari lontananza resta l'ordine di DEVIAZIONI: sort è stabile per specifica.
+    vie.sort((a, b) => b.lontananza - a.lontananza);
+    for (const { deviazione } of vie) {
+      this.devia(chi, x, y, deviazione);
+      if (this.avanza(chi, passo)) return true;
+    }
+    return false;
   }
 
   /** Cammina dritto, e cambia direzione ogni tanto, ai bordi e quando trova la strada occupata. */
@@ -145,6 +204,12 @@ export class Valutatore {
     if (x < 0 || x > this.config.larghezzaMondo - m.larghezza) chi.direzioneX = f(-chi.direzioneX);
     if (y < 0 || y > this.config.altezzaMondo - m.altezza) chi.direzioneY = f(-chi.direzioneY);
     if (!this.sposta(chi, dx, dy)) this.voltaACaso(chi);
+  }
+
+  /** Volge l'animale a partire dalla direzione (x, y). */
+  private devia(chi: Animale, x: number, y: number, [coseno, seno]: readonly [number, number]): void {
+    chi.direzioneX = f(f(x * coseno) - f(y * seno));
+    chi.direzioneY = f(f(x * seno) + f(y * coseno));
   }
 
   /** Volge l'animale lungo il vettore e ne restituisce la lunghezza; se è zero la direzione non cambia. */
@@ -178,10 +243,10 @@ export class Valutatore {
     return this.sposta(chi, f(chi.direzioneX * passo), f(chi.direzioneY * passo));
   }
 
-  /** In px, nella direzione del movimento. */
+  /** In px. Nessuno cammina più in fretta di quanto corre. */
   private spostamento(chi: Animale, andatura: Andatura, durataPassoS: number): number {
-    const quota = andatura === "correndo" ? this.vigore(chi) : this.quotaVelocitaCamminando;
-    return f(f(chi.velocita * quota) * durataPassoS);
+    const corsa = f(chi.velocita * this.vigore(chi));
+    return f((andatura === "correndo" ? corsa : Math.min(corsa, this.velocitaCamminando)) * durataPassoS);
   }
 
   /** Frazione della velocità di corsa: giovani, vecchi e denutriti corrono meno. */
@@ -194,23 +259,40 @@ export class Valutatore {
 
   /** Dentro il mondo; fermo, e restituisce false, se la destinazione si sovrappone a un altro animale. */
   private sposta(chi: Animale, dx: number, dy: number): boolean {
-    const m = chi.massa;
-    const nuovaX = limita(f(m.posX + dx), this.config.larghezzaMondo - m.larghezza);
-    const nuovaY = limita(f(m.posY + dy), this.config.altezzaMondo - m.altezza);
+    const nuovaX = this.dentroX(chi, dx);
+    const nuovaY = this.dentroY(chi, dy);
     if (this.finirebbeSuUnAltro(chi, nuovaX, nuovaY)) return false;
 
     this.togliDallaGriglia(chi);
-    m.posX = nuovaX;
-    m.posY = nuovaY;
-    this.cella(m.posX, m.posY).push(chi);
+    chi.massa.posX = nuovaX;
+    chi.massa.posY = nuovaY;
+    this.cellaDi(chi).push(chi);
     return true;
   }
 
+  private dentroX(chi: Animale, dx: number): number {
+    return limita(f(chi.massa.posX + dx), this.config.larghezzaMondo - chi.massa.larghezza);
+  }
+
+  private dentroY(chi: Animale, dy: number): number {
+    return limita(f(chi.massa.posY + dy), this.config.altezzaMondo - chi.massa.altezza);
+  }
+
+  /** Chi è già sovrapposto a un altro, come un figlio appena nato alla madre, può sempre allontanarsene. */
   private finirebbeSuUnAltro(animale: Animale, nuovaX: number, nuovaY: number): boolean {
     const destinazione = new Massa(nuovaX, nuovaY, animale.massa.larghezza, animale.massa.altezza);
-    for (const altro of this.cella(nuovaX, nuovaY)) {
-      if (altro === animale) continue;
-      if (destinazione.interseca(altro.massa, this.tolleranza)) return true;
+    const colonna = this.indiceCella(nuovaX);
+    const riga = this.indiceCella(nuovaY);
+    for (let c = colonna - 1; c <= colonna + 1; ++c) {
+      for (let r = riga - 1; r <= riga + 1; ++r) {
+        if (c < 0 || r < 0 || r >= this.righeGriglia) continue;
+        for (const altro of this.griglia[c * this.righeGriglia + r] ?? []) {
+          if (altro === animale || !destinazione.interseca(altro.massa, this.tolleranza)) continue;
+          if (this.distanzaAlQuadrato({ massa: destinazione }, altro) <= this.distanzaAlQuadrato(animale, altro)) {
+            return true;
+          }
+        }
+      }
     }
     return false;
   }
@@ -226,23 +308,24 @@ export class Valutatore {
     // i figli arretrati.
     padre.prossimaEtaRiproduzione = f(padre.eta + padre.intervalloRiproduzione);
     madre.prossimaEtaRiproduzione = f(madre.eta + madre.intervalloRiproduzione);
-    this.cella(figlio.massa.posX, figlio.massa.posY).push(figlio);
+    this.cellaDi(figlio).push(figlio);
     return figlio;
   }
 
-  /** Attacco e difesa più un dado ciascuno: chi perde il confronto perde la differenza in energia. */
-  attacca(attaccante: Animale, attaccato: Animale): void {
+  /** Un passo di lotta: attacco e difesa più un dado ciascuno, e chi perde il confronto perde energia. */
+  attacca(attaccante: Animale, attaccato: Animale, durataPassoS: number): void {
     const dado = this.config.dadoCombattimentoMaxEscluso;
     const forza = f(attaccante.attacco + this.casualita.prossimoIntero(1, dado));
     const resistenza = f(attaccato.difesa + this.casualita.prossimoIntero(1, dado));
-    const colpo = f(forza - resistenza);
+    const colpo = f(f(f(forza - resistenza) * this.dannoLotta) * durataPassoS);
     if (colpo < 0) attaccante.energia = f(attaccante.energia + colpo);
     else if (colpo > 0) attaccato.energia = f(attaccato.energia - colpo);
 
     const sforzoAttacco = f(attaccante.attacco / CORPO_DI_RIFERIMENTO.attacco);
     const sforzoDifesa = f(attaccato.difesa / CORPO_DI_RIFERIMENTO.difesa);
-    attaccante.energia = f(attaccante.energia - f(this.costoAttacco * sforzoAttacco));
-    attaccato.energia = f(attaccato.energia - f(this.costoAttacco * sforzoDifesa));
+    const consumo = f(this.consumoLotta * durataPassoS);
+    attaccante.energia = f(attaccante.energia - f(consumo * sforzoAttacco));
+    attaccato.energia = f(attaccato.energia - f(consumo * sforzoDifesa));
   }
 
   mangiaVegetale(animale: Animale, vegetale: Vegetale): void {
@@ -281,7 +364,7 @@ export class Valutatore {
     corpo = f(corpo + quota(pesi.energiaMassima, animale.energiaMassima, riferimento.energiaMassima));
     corpo = f(corpo + quota(pesi.attacco, animale.attacco, riferimento.attacco));
     corpo = f(corpo + quota(pesi.difesa, animale.difesa, riferimento.difesa));
-    corpo = f(corpo + quota(pesi.raggioVista, f(Math.sqrt(animale.distanzaVista)), riferimento.raggioVista));
+    corpo = f(corpo + quota(pesi.raggioVista, animale.raggioVista, riferimento.raggioVista));
     corpo = f(corpo + quota(pesi.durataVita, animale.durataVita, riferimento.durataVita));
     corpo = f(corpo + quota(pesi.fertilita, riferimento.intervalloRiproduzione, animale.intervalloRiproduzione));
     const vivere = f(this.consumoBase * corpo);
@@ -291,12 +374,12 @@ export class Valutatore {
 
   private consumoDelMovimento(velocita: number, andatura: Andatura): number {
     if (andatura === "fermo") return 0;
-    if (andatura === "camminando") return f(this.consumoCamminando * velocita);
+    if (andatura === "camminando") return this.consumoCamminando;
     return f(this.consumoCorrendo * f(velocita * velocita));
   }
 
-  invecchia(essere: { eta: number }): void {
-    essere.eta = f(essere.eta + this.invecchiamento);
+  invecchia(essere: { eta: number }, durataPassoS: number): void {
+    essere.eta = f(essere.eta + durataPassoS);
   }
 
   abbastanzaVicino(chi: Animale, conChi: ConMassa): boolean {
@@ -324,17 +407,22 @@ export class Valutatore {
   }
 
   private togliDallaGriglia(animale: Animale): void {
-    const cella = this.cella(animale.massa.posX, animale.massa.posY);
+    const cella = this.cellaDi(animale);
     const indice = cella.indexOf(animale);
     // WARNING: splice(-1) toglierebbe un altro animale dalla cella invece di segnalare l'incoerenza.
     if (indice < 0) throw new Error(`${animale.nome} non è nella cella della sua posizione`);
     cella.splice(indice, 1);
   }
 
-  private cella(x: number, y: number): Animale[] {
-    const cella = this.griglia[Math.trunc(x) * this.config.altezzaMondo + Math.trunc(y)];
-    if (cella === undefined) throw new Error(`Cella fuori dal mondo: ${x}, ${y}`);
+  private cellaDi(animale: Animale): Animale[] {
+    const { posX, posY } = animale.massa;
+    const cella = this.griglia[this.indiceCella(posX) * this.righeGriglia + this.indiceCella(posY)];
+    if (cella === undefined) throw new Error(`Cella fuori dal mondo: ${posX}, ${posY}`);
     return cella;
+  }
+
+  private indiceCella(coordinata: number): number {
+    return Math.floor(coordinata / this.config.latoAnimale);
   }
 }
 

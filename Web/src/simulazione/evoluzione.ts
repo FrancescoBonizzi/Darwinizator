@@ -14,7 +14,7 @@ export class Evoluzione {
   ereditaTratti(padre: Animale, madre: Animale, figlio: Animale): void {
     figlio.durataVita = this.muta(padre.durataVita, madre.durataVita);
     figlio.velocita = this.muta(padre.velocita, madre.velocita);
-    figlio.distanzaVista = this.muta(padre.distanzaVista, madre.distanzaVista);
+    figlio.raggioVista = this.muta(padre.raggioVista, madre.raggioVista);
     figlio.attacco = this.muta(padre.attacco, madre.attacco);
     figlio.difesa = this.muta(padre.difesa, madre.difesa);
     figlio.intervalloRiproduzione = this.muta(padre.intervalloRiproduzione, madre.intervalloRiproduzione);

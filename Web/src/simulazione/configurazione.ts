@@ -29,17 +29,22 @@ export interface Configurazione {
   // I tre consumi sono energia al secondo, uguali per le due specie.
   /** Quanto costa vivere a un animale con il CORPO_DI_RIFERIMENTO, anche da fermo. */
   readonly consumoBase: number;
-  /** In più, camminando: cresce con la velocità di corsa. NOTE: non cambia con quotaVelocitaCamminando. */
+  /** In più, camminando. */
   readonly consumoCamminando: number;
   /** In più, correndo: cresce col quadrato della velocità. */
   readonly consumoCorrendo: number;
-  /** Frazione della velocità a cui si cammina: `velocita` è quella di corsa. */
-  readonly quotaVelocitaCamminando: number;
   /**
-   * Per attacco: a chi attacca in proporzione al suo attacco, a chi si difende in proporzione alla sua difesa. Vale
-   * quanto scritto per il CORPO_DI_RIFERIMENTO.
+   * In px/s, uguale per tutti. WARNING: legata alla velocità di corsa, chi corre di più trova anche più cibo, e gli
+   * erbivori accelerano senza fine pure dove non ci sono predatori.
    */
-  readonly costoEnergeticoAttacco: number;
+  readonly velocitaCamminando: number;
+  /**
+   * Energia al secondo: a chi attacca in proporzione al suo attacco, a chi si difende in proporzione alla sua difesa.
+   * Vale quanto scritto per il CORPO_DI_RIFERIMENTO.
+   */
+  readonly consumoLotta: number;
+  /** Energia al secondo tolta a chi perde il confronto fra attacco e difesa, per ogni punto di differenza. */
+  readonly dannoLotta: number;
 
   /** Quanta velocità di corsa manca alla nascita e a fine vita, come frazione: a metà vita non manca niente. */
   readonly caloCorsaEta: number;
@@ -52,8 +57,7 @@ export interface Configurazione {
   /** Energia con cui nasce un figlio, come frazione dell'energia massima dei genitori, che ne danno metà ciascuno. */
   readonly quotaEnergiaNascita: number;
 
-  readonly invecchiamentoPerPasso: number;
-  /** Frazione del tratto: 0,02 è ±2%. Sulla vista, che è al quadrato, vale circa ±1% del raggio. */
+  /** Frazione del tratto: 0,02 è ±2%. */
   readonly ampiezzaMutazione: number;
   /** Il dado di attacco e di difesa vale da 1 a questo valore escluso. */
   readonly dadoCombattimentoMaxEscluso: number;
@@ -62,7 +66,7 @@ export interface Configurazione {
   readonly tolleranzaCollisione: number;
   readonly latoAnimale: number;
   readonly latoVegetale: number;
-  /** Età fino alla quale un vegetale compare in dissolvenza (solo grafica). */
+  /** Secondi di vita in cui un vegetale compare in dissolvenza (solo grafica). */
   readonly etaComparsaVegetale: number;
 }
 
@@ -75,8 +79,8 @@ export const CORPO_DI_RIFERIMENTO = {
   attacco: 5,
   difesa: 5,
   raggioVista: 100,
-  durataVita: 30,
-  intervalloRiproduzione: 5,
+  durataVita: 50,
+  intervalloRiproduzione: 8,
 } as const;
 
 /**
@@ -104,23 +108,23 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   fondatori: {
     carnivoro: {
       quanti: 25,
-      durataVita: 30,
+      durataVita: 50,
       velocita: 175,
-      distanzaVista: 14400,
+      raggioVista: 120,
       attacco: 7,
       difesa: 5,
-      intervalloRiproduzione: 7.2,
+      intervalloRiproduzione: 12,
       energiaMassima: 100,
       sogliaFame: 50,
     },
     erbivoro: {
       quanti: 65,
-      durataVita: 30,
+      durataVita: 50,
       velocita: 100,
-      distanzaVista: 10000,
+      raggioVista: 100,
       attacco: 5,
       difesa: 5,
-      intervalloRiproduzione: 3.2,
+      intervalloRiproduzione: 5.3,
       energiaMassima: 100,
       sogliaFame: 50,
     },
@@ -133,8 +137,9 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   consumoBase: 0.9,
   consumoCamminando: 1,
   consumoCorrendo: 3.2,
-  quotaVelocitaCamminando: 0.5,
-  costoEnergeticoAttacco: 0.08,
+  velocitaCamminando: 50,
+  consumoLotta: 4.8,
+  dannoLotta: 60,
 
   caloCorsaEta: 0.3,
   caloCorsaDigiuno: 0.3,
@@ -142,14 +147,13 @@ export const CONFIGURAZIONE_INIZIALE: Configurazione = {
   intervalloCambioDirezione: 2,
   quotaEnergiaNascita: 0.45,
 
-  invecchiamentoPerPasso: 0.01,
   ampiezzaMutazione: 0.02,
   dadoCombattimentoMaxEscluso: 3,
   energiaAnimaleMangiato: -10,
   tolleranzaCollisione: 2,
   latoAnimale: 6,
   latoVegetale: 2,
-  etaComparsaVegetale: 0.5,
+  etaComparsaVegetale: 0.8,
 };
 
 export function secondiDaTick(tick: number): number {

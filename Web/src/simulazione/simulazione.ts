@@ -75,7 +75,7 @@ export class Simulazione {
         // Morto nell'attacco: non consuma e non invecchia più.
         if (v.morto(animale)) continue;
         v.consuma(animale, andatura, durata);
-        v.invecchia(animale);
+        v.invecchia(animale, durata);
       }
 
       for (let i = animali.length - 1; i >= 0; --i) {
@@ -92,7 +92,7 @@ export class Simulazione {
 
     for (let i = this.vegetali.length - 1; i >= 0; --i) {
       const vegetale = this.vegetali[i]!;
-      v.invecchia(vegetale);
+      v.invecchia(vegetale, durata);
       if (vegetale.mangiato) this.vegetali.splice(i, 1);
     }
 
@@ -108,64 +108,59 @@ export class Simulazione {
   private agisci(animale: Animale, nati: Animale[]): Andatura {
     const v = this.valutatore;
     const durata = this.durataPassoS;
-    // Resta di corsa chi fugge e trova la via occupata, qualunque cosa faccia dopo.
-    let andatura: Andatura = "camminando";
 
     if (animale.dieta === "erbivoro") {
       const predatore = v.predatoreDaFuggire(animale);
-      if (predatore !== null) {
-        andatura = "correndo";
-        if (v.fuggi(animale, predatore, durata)) return andatura;
-      }
+      if (predatore !== null && v.fuggi(animale, predatore, durata)) return "correndo";
     }
 
     const affamato = haFame(animale);
     if (affamato) {
-      const mangiando = this.cercaCibo(animale, andatura);
+      const mangiando = this.cercaCibo(animale);
       if (mangiando !== null) return mangiando;
     }
     if (v.prontoARiprodursi(animale)) {
-      const partner = v.primoAlleatoInVista(animale, true);
+      const partner = v.partnerPiuVicino(animale);
       if (partner !== null) {
-        v.avvicina(animale, partner, andatura, durata);
+        v.avvicina(animale, partner, "camminando", durata);
         if (v.abbastanzaVicino(animale, partner)) {
           const [padre, madre] = animale.sesso === "maschio" ? [animale, partner] : [partner, animale];
           nati.push(v.accoppia(padre, madre));
           this.contatori[animale.dieta].nati++;
         }
-        return andatura;
+        return "camminando";
       }
     }
     if (!affamato && v.haPostoPerUnPasto(animale)) {
-      const mangiando = this.cercaCibo(animale, andatura);
+      const mangiando = this.cercaCibo(animale);
       if (mangiando !== null) return mangiando;
     }
 
     // Ogni animale tende a stare in gruppo con la sua specie, e si riposa quando i compagni gli chiudono la strada.
-    const alleato = v.primoAlleatoInVista(animale, false);
-    if (alleato !== null && !v.abbastanzaVicino(animale, alleato)) {
-      const avanzato = v.avvicina(animale, alleato, andatura, durata);
-      return avanzato || andatura === "correndo" ? andatura : "fermo";
+    const capo = v.capogruppo(animale);
+    if (capo !== null && !v.abbastanzaVicino(animale, capo)) {
+      return v.raggiungiGruppo(animale, capo, durata) ? "camminando" : "fermo";
     }
     v.vaga(animale, durata);
-    return andatura;
+    return "camminando";
   }
 
   /** Verso il cibo più vicino, che mangia se lo raggiunge. Restituisce l'andatura, o null se non ne vede. */
-  private cercaCibo(animale: Animale, andatura: Andatura): Andatura | null {
+  private cercaCibo(animale: Animale): Andatura | null {
     const v = this.valutatore;
+    const durata = this.durataPassoS;
     if (animale.dieta === "erbivoro") {
       const vegetale = v.vegetalePiuVicino(animale);
       if (vegetale === null) return null;
-      v.avvicina(animale, vegetale, andatura, this.durataPassoS);
+      v.avvicina(animale, vegetale, "camminando", durata);
       if (v.abbastanzaVicino(animale, vegetale)) v.mangiaVegetale(animale, vegetale);
-      return andatura;
+      return "camminando";
     }
     const preda = v.nemicoPiuVicino(animale);
     if (preda === null) return null;
-    v.avvicina(animale, preda, "correndo", this.durataPassoS);
+    v.avvicina(animale, preda, "correndo", durata);
     if (v.abbastanzaVicino(animale, preda)) {
-      v.attacca(animale, preda);
+      v.attacca(animale, preda, durata);
       if (v.morto(preda) && !v.morto(animale)) v.mangiaAnimale(animale, preda);
     }
     return "correndo";
