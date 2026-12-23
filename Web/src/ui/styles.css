@@ -492,6 +492,11 @@ legend {
     position: static;
     max-width: 640px;
   }
+
+  /* La scheda dell'animale prima dei contatori: appena sotto il mondo, si vede comparire senza scorrere. */
+  .affiancati > :last-child {
+    order: -1;
+  }
 }
 
 /* Un telefono in orizzontale: il mondo coi suoi comandi è più alto dello schermo, e fermo li terrebbe fuori vista. */
