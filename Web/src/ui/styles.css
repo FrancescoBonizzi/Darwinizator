@@ -493,15 +493,16 @@ legend {
     max-width: 640px;
   }
 
-  /* La scheda dell'animale prima dei contatori: appena sotto il mondo, si vede comparire senza scorrere. */
+  /* La scheda dell'animale prima dei contatori: più vicina al mondo, dove si sceglie l'animale. */
   .affiancati > :last-child {
     order: -1;
   }
 }
 
-/* Un telefono in orizzontale: il mondo coi suoi comandi è più alto dello schermo, e fermo li terrebbe fuori vista. */
+/* Un telefono in orizzontale: il mondo sta intero nello schermo ma i comandi no, e tenendolo fermo resterebbero fuori. */
 @media (max-height: 480px) {
   .colonna-mondo {
     position: static;
+    max-width: calc(100svh - 24px);
   }
 }
