@@ -52,7 +52,7 @@ export class SchedaAnimale {
   private mostraInvito(): void {
     this.voci.clear();
     this.contenitore.classList.remove("scheda--morto");
-    this.contenitore.replaceChildren(crea("p", "invito", "Clicca un animale nel mondo per vederne tratti e genitori."));
+    this.contenitore.replaceChildren(crea("p", "invito", "Scegli un animale nel mondo per vederne tratti e genitori."));
   }
 
   private costruisci(): void {

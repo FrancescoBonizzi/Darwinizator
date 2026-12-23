@@ -492,4 +492,17 @@ legend {
     position: static;
     max-width: 640px;
   }
+
+  /* La scheda dell'animale prima dei contatori: più vicina al mondo, dove si sceglie l'animale. */
+  .affiancati > :last-child {
+    order: -1;
+  }
+}
+
+/* Un telefono in orizzontale: il mondo sta intero nello schermo ma i comandi no, e tenendolo fermo resterebbero fuori. */
+@media (max-height: 480px) {
+  .colonna-mondo {
+    position: static;
+    max-width: calc(100svh - 24px);
+  }
 }
