@@ -493,3 +493,10 @@ legend {
     max-width: 640px;
   }
 }
+
+/* Un telefono in orizzontale: il mondo coi suoi comandi è più alto dello schermo, e fermo li terrebbe fuori vista. */
+@media (max-height: 480px) {
+  .colonna-mondo {
+    position: static;
+  }
+}
