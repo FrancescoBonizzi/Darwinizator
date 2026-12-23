@@ -2,7 +2,7 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/darwinizator-logo.png" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
@@ -20,13 +20,20 @@
 
     <meta property="og:locale" content="it_IT" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Darwinizator" />
-    <meta property="og:description" content="Simulatore di selezione naturale nel browser." />
+    <meta property="og:title" content="Darwinizator: simulatore di selezione naturale" />
+    <meta property="og:description" content="Un microcosmo virtuale con poche regole: cambia un parametro e guarda cosa succede." />
     <meta property="og:url" content="https://imaginesoftware.it/open-source-projects/darwinizator" />
     <meta property="og:site_name" content="Imagine Software" />
     <meta property="og:image" content="https://imaginesoftware.it/images/screenshots/darwinizator-simulazione.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1440" />
+    <meta property="og:image:height" content="810" />
     <meta property="og:image:alt" content="Screenshot di una simulazione" />
+
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Darwinizator: simulatore di selezione naturale" />
+    <meta name="twitter:description" content="Un microcosmo virtuale con poche regole: cambia un parametro e guarda cosa succede." />
+    <meta name="twitter:image" content="https://imaginesoftware.it/images/screenshots/darwinizator-simulazione.png" />
 
     <script type="application/ld+json">
       {
@@ -54,7 +61,13 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Visibile mentre scarica lo script; la prima pagina aperta dal router lo sostituisce. -->
+    <div id="app">
+      <div class="avvio">
+        <img src="/darwinizator-logo.png" alt="" width="96" height="96" />
+        <div class="avvio__barra" role="progressbar" aria-label="Caricamento"><span></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
