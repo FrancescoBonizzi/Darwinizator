@@ -29,6 +29,8 @@ export async function apriSimulazione(contenitore: HTMLElement): Promise<void> {
     riempiLegenda(trova(contenitore, "#legenda"));
     // Lancia senza WebGL né WebGPU (accelerazione hardware spenta).
     await nuova.init({
+      // PixiJS di suo sceglierebbe WebGL, dove ripiega comunque se il browser non ha WebGPU.
+      preference: "webgpu",
       width: CONFIGURAZIONE_INIZIALE.larghezzaMondo,
       height: CONFIGURAZIONE_INIZIALE.altezzaMondo,
       background: SFONDO_MONDO,
