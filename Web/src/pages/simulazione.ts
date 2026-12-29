@@ -27,8 +27,10 @@ export async function apriSimulazione(contenitore: HTMLElement): Promise<void> {
   try {
     // Prima di aspettare Pixi, o riempiendosi sposterebbe in basso ciò che ha sotto.
     riempiLegenda(trova(contenitore, "#legenda"));
-    // Lancia senza WebGL né WebGPU (accelerazione hardware spenta).
+    // NOTE: senza WebGPU né WebGL non lancia: ripiega su Canvas 2D. Il catch sotto prende gli altri guasti dell'avvio.
     await nuova.init({
+      // PixiJS di suo sceglierebbe WebGL, dove ripiega comunque se il browser non ha WebGPU.
+      preference: "webgpu",
       width: CONFIGURAZIONE_INIZIALE.larghezzaMondo,
       height: CONFIGURAZIONE_INIZIALE.altezzaMondo,
       background: SFONDO_MONDO,
